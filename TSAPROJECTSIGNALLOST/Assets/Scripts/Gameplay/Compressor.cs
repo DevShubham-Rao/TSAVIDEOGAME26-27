@@ -166,7 +166,7 @@ namespace SignalLost
                 Juice.FloatText(mouth + Vector3.up * 1.2f, "JACKPOT!", Palette.Gold, 2f);
                 AudioManager.Play("golden");
             }
-            GameManager.I.Earn(payout, mouth, B.compressor.crunchCoins + (jackpot ? 30 : 0));
+            GameManager.I.Earn(payout, mouth, B.compressor.crunchCoins + (jackpot ? 30 : 0), true);
             Juice.FloatText(mouth + Vector3.up * 0.6f, "+" + NumberFormat.Format(payout), jackpot ? Palette.Gold : Palette.Cyan, 1.8f);
             GameManager.I.Tracking.crunches++;
             EventBus.RaiseCrunched(payout);

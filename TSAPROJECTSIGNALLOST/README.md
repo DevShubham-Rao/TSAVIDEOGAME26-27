@@ -58,7 +58,10 @@ only labels, separate from Static colors. Every node is a single purchase: what 
 stay invisible until you own a node next to it, so you cannot see how big the tree is. Drag to pan, scroll
 (or the + / - buttons) to zoom, FIT to re-frame. Big unlocks include Universal Chute (one chute for every
 color), Drone Bay, Auto-Pop Tower and the Antenna chain (Antenna 5 plays the midpoint cutscene, Antenna 10
-starts the finale). Costs climb steeply down each branch.
+starts the finale). Costs climb steeply down each branch. Stronger nodes also need an Antenna level (the
+node shows "ANTENNA N" until then), so the tree opens up gradually instead of all at once. The combo
+column (far left of Pop) runs Combo Window I to III and **Max Combo I to IV**: the combo multiplier caps at
+x2.5 and each Max Combo node adds x0.5 (up to x4.5); the HUD shows MAX in gold while you sit on the cap.
 
 **Rebirth**: every ending pays Echoes (more for a new ending and for finishing under 17 days). The ending
 screen shows which ending you got (1/3, 2/3, 3/3) and prompts you to spend Echoes. Rebroadcast resets the
@@ -68,6 +71,23 @@ run and opens the Deep Signal tree, whose nodes last forever. The main menu and 
 **Debug menu**: press ~ (backquote) or F1, or click the faint DBG tab in the bottom-right corner. Skip Day,
 Open Skill Tree, add Data / Echoes, trigger any puzzle event (QTE), spawn Static (including GOLD and Prism),
 spawn bits, Reveal All nodes, Own All nodes. `DebugMenu.Enabled` (a constant) turns it off for a release build.
+
+**Playtest bot (balance tool)**: `Tools > Auto-Balance` in the Editor menu bar. It never runs unless you
+start it there.
+- *Run Playtest Bot* plays one full run as an average player at 2x speed; *Pick Style* chooses Rush (Antenna
+  first), Economy (crunch and drones), Combo (pop branch and long streaks) or Casual (slower hands, misses,
+  random picks).
+- *Run Balance Batch* plays 2 runs of every style in turbo mode (fixed 1/30 s steps rendered as fast as the
+  PC allows), then leaves play mode.
+- The bot plays like a person: 150 to 550 ms reactions, limited hand speed, aim error, weighted skill-tree
+  picks (greedy, style-focused and random) and style-based mail replies. It skips the tutorial and cutscenes.
+- All game audio is muted while it runs, and it saves to `PlaytestResults/_botsave`, so your own save is never
+  touched. Leaving play mode restores audio and normal time.
+- Results land in `PlaytestResults/` next to `Assets`: `summary.txt` (finale day per style, how often and how
+  early each node is bought), `runs.jsonl` and `days.csv` (per-day Data, Antenna, income from crunches vs
+  rewards, Gold pops, multipliers). *Open Results Folder* and *Clear Results* are in the same menu.
+- A player build can also run it: compile with the `SL_PLAYTEST_BOT` define and launch with
+  `-slPlaytest "styles=rush,casual;runs=2;turbo=1;quit=1;out=C:\path"`.
 
 ## Menus, settings and tutorial
 

@@ -109,7 +109,10 @@
    "pop_power_3"
   ],
   "star": false,
-  "icon": "pop"
+  "icon": "pop",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "pop_power_5",
@@ -133,7 +136,10 @@
    "pop_power_4"
   ],
   "star": false,
-  "icon": "pop"
+  "icon": "pop",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "pop_area_1",
@@ -205,7 +211,10 @@
    "pop_area_2"
   ],
   "star": false,
-  "icon": "spark"
+  "icon": "spark",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "crit_pop_1",
@@ -277,7 +286,10 @@
    "crit_pop_2"
   ],
   "star": false,
-  "icon": "clicker"
+  "icon": "clicker",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "crit_pop_4",
@@ -301,17 +313,20 @@
    "crit_pop_3"
   ],
   "star": false,
-  "icon": "clicker"
+  "icon": "clicker",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "combo_window_1",
   "name": "Combo Window I",
   "desc": "More time to keep a pop streak going.",
   "branch": "pop",
-  "col": -1.5,
-  "row": 4,
+  "col": -2.5,
+  "row": 2,
   "max_level": 1,
-  "base_cost": 600,
+  "base_cost": 350,
   "growth": 1.0,
   "effects": [
    {
@@ -322,7 +337,7 @@
   ],
   "display": "seconds",
   "requires": [
-   "pop_area_3"
+   "pop_area_1"
   ],
   "star": false,
   "icon": "combo_window"
@@ -332,10 +347,10 @@
   "name": "Combo Window II",
   "desc": "More time to keep a pop streak going.",
   "branch": "pop",
-  "col": -1.5,
-  "row": 5,
+  "col": -2.5,
+  "row": 3,
   "max_level": 1,
-  "base_cost": 1800,
+  "base_cost": 1200,
   "growth": 1.0,
   "effects": [
    {
@@ -349,15 +364,18 @@
    "combo_window_1"
   ],
   "star": false,
-  "icon": "combo_window"
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "combo_window_3",
   "name": "Combo Window III",
   "desc": "More time to keep a pop streak going.",
   "branch": "pop",
-  "col": -1.5,
-  "row": 6,
+  "col": -2.5,
+  "row": 5,
   "max_level": 1,
   "base_cost": 5200,
   "growth": 1.0,
@@ -370,10 +388,13 @@
   ],
   "display": "seconds",
   "requires": [
-   "combo_window_2"
+   "max_combo_1"
   ],
   "star": false,
-  "icon": "combo_window"
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "chain_spark",
@@ -381,7 +402,7 @@
   "desc": "Popping Static sparks to a neighbor of the same color.",
   "branch": "pop",
   "col": -1.5,
-  "row": 7,
+  "row": 4,
   "max_level": 1,
   "base_cost": 7500,
   "growth": 1.0,
@@ -394,10 +415,121 @@
   ],
   "display": "unlock",
   "requires": [
-   "combo_window_3"
+   "pop_area_3"
   ],
   "star": true,
-  "icon": "spark"
+  "icon": "spark",
+  "unlock": {
+   "antenna": 5
+  }
+ },
+ {
+  "id": "max_combo_1",
+  "name": "Max Combo I",
+  "desc": "Raises the combo multiplier cap by x0.5, so long streaks keep dropping more bits.",
+  "branch": "pop",
+  "col": -2.5,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 2400,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_cap",
+    "per_level": 0.5,
+    "mode": "add"
+   }
+  ],
+  "display": "mult",
+  "requires": [
+   "combo_window_2"
+  ],
+  "star": false,
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 3
+  }
+ },
+ {
+  "id": "max_combo_2",
+  "name": "Max Combo II",
+  "desc": "Raises the combo multiplier cap by x0.5, so long streaks keep dropping more bits.",
+  "branch": "pop",
+  "col": -2.5,
+  "row": 6,
+  "max_level": 1,
+  "base_cost": 7200,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_cap",
+    "per_level": 0.5,
+    "mode": "add"
+   }
+  ],
+  "display": "mult",
+  "requires": [
+   "combo_window_3"
+  ],
+  "star": false,
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 5
+  }
+ },
+ {
+  "id": "max_combo_3",
+  "name": "Max Combo III",
+  "desc": "Raises the combo multiplier cap by x0.5, so long streaks keep dropping more bits.",
+  "branch": "pop",
+  "col": -2.5,
+  "row": 7,
+  "max_level": 1,
+  "base_cost": 21000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_cap",
+    "per_level": 0.5,
+    "mode": "add"
+   }
+  ],
+  "display": "mult",
+  "requires": [
+   "max_combo_2"
+  ],
+  "star": false,
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 7
+  }
+ },
+ {
+  "id": "max_combo_4",
+  "name": "Max Combo IV",
+  "desc": "Raises the combo multiplier cap by x0.5, so long streaks keep dropping more bits.",
+  "branch": "pop",
+  "col": -2.5,
+  "row": 8,
+  "max_level": 1,
+  "base_cost": 60000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_cap",
+    "per_level": 0.5,
+    "mode": "add"
+   }
+  ],
+  "display": "mult",
+  "requires": [
+   "max_combo_3"
+  ],
+  "star": true,
+  "icon": "combo_window",
+  "unlock": {
+   "antenna": 8
+  }
  },
  {
   "id": "shockwave_pop",
@@ -421,7 +553,10 @@
    "pop_power_5"
   ],
   "star": true,
-  "icon": "speed"
+  "icon": "speed",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "auto_pop_tower_1",
@@ -445,7 +580,10 @@
    "shockwave_pop"
   ],
   "star": true,
-  "icon": "clicker"
+  "icon": "clicker",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "auto_pop_tower_2",
@@ -455,7 +593,7 @@
   "col": -0.5,
   "row": 7,
   "max_level": 1,
-  "base_cost": 68000,
+  "base_cost": 50000,
   "growth": 1.0,
   "effects": [
    {
@@ -469,7 +607,10 @@
    "auto_pop_tower_1"
   ],
   "star": false,
-  "icon": "clicker"
+  "icon": "clicker",
+  "unlock": {
+   "antenna": 7
+  }
  },
  {
   "id": "auto_pop_tower_3",
@@ -479,7 +620,7 @@
   "col": -0.5,
   "row": 8,
   "max_level": 1,
-  "base_cost": 160000,
+  "base_cost": 110000,
   "growth": 1.0,
   "effects": [
    {
@@ -493,7 +634,10 @@
    "auto_pop_tower_2"
   ],
   "star": false,
-  "icon": "clicker"
+  "icon": "clicker",
+  "unlock": {
+   "antenna": 8
+  }
  },
  {
   "id": "tank_size_1",
@@ -613,7 +757,10 @@
    "tank_size_4"
   ],
   "star": false,
-  "icon": "capacity"
+  "icon": "capacity",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "suction_radius_1",
@@ -709,7 +856,10 @@
    "suction_radius_3"
   ],
   "star": false,
-  "icon": "radius"
+  "icon": "radius",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "sweep_speed_1",
@@ -805,7 +955,10 @@
    "sweep_speed_3"
   ],
   "star": false,
-  "icon": "speed"
+  "icon": "speed",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "bit_magnet_1",
@@ -829,7 +982,10 @@
    "sweep_speed_4"
   ],
   "star": false,
-  "icon": "magnet"
+  "icon": "magnet",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "bit_magnet_2",
@@ -853,7 +1009,10 @@
    "bit_magnet_1"
   ],
   "star": false,
-  "icon": "magnet"
+  "icon": "magnet",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "bit_magnet_3",
@@ -877,7 +1036,10 @@
    "bit_magnet_2"
   ],
   "star": false,
-  "icon": "magnet"
+  "icon": "magnet",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "magnet_pulse",
@@ -901,7 +1063,10 @@
    "suction_radius_4"
   ],
   "star": true,
-  "icon": "magnet"
+  "icon": "magnet",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "universal_chute",
@@ -925,7 +1090,10 @@
    "tank_size_5"
   ],
   "star": true,
-  "icon": "sort"
+  "icon": "sort",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "wide_nozzle",
@@ -949,7 +1117,10 @@
    "magnet_pulse"
   ],
   "star": true,
-  "icon": "suction"
+  "icon": "suction",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "crunch_bonus_1",
@@ -964,7 +1135,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -988,7 +1159,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -1012,7 +1183,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -1036,7 +1207,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -1045,7 +1216,10 @@
    "crunch_bonus_3"
   ],
   "star": false,
-  "icon": "crunch"
+  "icon": "crunch",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "crunch_bonus_5",
@@ -1060,7 +1234,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -1069,7 +1243,10 @@
    "crunch_bonus_4"
   ],
   "star": false,
-  "icon": "crunch"
+  "icon": "crunch",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "crunch_bonus_6",
@@ -1084,7 +1261,7 @@
   "effects": [
    {
     "stat": "compressor_mult",
-    "per_level": 0.25,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -1093,7 +1270,10 @@
    "crunch_bonus_5"
   ],
   "star": false,
-  "icon": "crunch"
+  "icon": "crunch",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "crunch_speed_1",
@@ -1165,7 +1345,10 @@
    "crunch_speed_2"
   ],
   "star": false,
-  "icon": "speed"
+  "icon": "speed",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "compressor_size_1",
@@ -1237,7 +1420,10 @@
    "compressor_size_2"
   ],
   "star": false,
-  "icon": "compressor"
+  "icon": "compressor",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "compressor_size_4",
@@ -1261,7 +1447,10 @@
    "compressor_size_3"
   ],
   "star": false,
-  "icon": "compressor"
+  "icon": "compressor",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "auto_feed",
@@ -1285,7 +1474,10 @@
    "compressor_size_4"
   ],
   "star": true,
-  "icon": "compressor"
+  "icon": "compressor",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "drone_bay_1",
@@ -1333,7 +1525,10 @@
    "drone_bay_1"
   ],
   "star": false,
-  "icon": "drone"
+  "icon": "drone",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "drone_bay_3",
@@ -1357,7 +1552,10 @@
    "drone_bay_2"
   ],
   "star": false,
-  "icon": "drone"
+  "icon": "drone",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "drone_speed_1",
@@ -1405,7 +1603,10 @@
    "drone_speed_1"
   ],
   "star": false,
-  "icon": "drone_speed"
+  "icon": "drone_speed",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "drone_speed_3",
@@ -1429,7 +1630,10 @@
    "drone_speed_2"
   ],
   "star": false,
-  "icon": "drone_speed"
+  "icon": "drone_speed",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "overclock",
@@ -1453,7 +1657,10 @@
    "drone_speed_3"
   ],
   "star": true,
-  "icon": "overclock"
+  "icon": "overclock",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "drone_tank_1",
@@ -1501,7 +1708,10 @@
    "drone_tank_1"
   ],
   "star": false,
-  "icon": "capacity"
+  "icon": "capacity",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "drone_tank_3",
@@ -1525,7 +1735,10 @@
    "drone_tank_2"
   ],
   "star": false,
-  "icon": "capacity"
+  "icon": "capacity",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "jackpot_crunch",
@@ -1549,7 +1762,10 @@
    "crunch_bonus_6"
   ],
   "star": true,
-  "icon": "gold"
+  "icon": "gold",
+  "unlock": {
+   "antenna": 7
+  }
  },
  {
   "id": "overtime_1",
@@ -1645,7 +1861,10 @@
    "overtime_3"
   ],
   "star": false,
-  "icon": "rhythm"
+  "icon": "rhythm",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "overtime_5",
@@ -1669,17 +1888,20 @@
    "overtime_4"
   ],
   "star": false,
-  "icon": "rhythm"
+  "icon": "rhythm",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "antenna_1",
   "name": "Antenna I",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 0,
   "max_level": 1,
-  "base_cost": 600,
+  "base_cost": 250,
   "growth": 1.0,
   "effects": [
    {
@@ -1689,7 +1911,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1700,7 +1922,7 @@
   ],
   "display": "level",
   "requires": [
-   "overtime_2"
+   "overtime_1"
   ],
   "star": false,
   "icon": "antenna",
@@ -1709,12 +1931,12 @@
  {
   "id": "antenna_2",
   "name": "Antenna II",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 1,
   "max_level": 1,
-  "base_cost": 1300,
+  "base_cost": 650,
   "growth": 1.0,
   "effects": [
    {
@@ -1724,7 +1946,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1744,12 +1966,12 @@
  {
   "id": "antenna_3",
   "name": "Antenna III",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 2,
   "max_level": 1,
-  "base_cost": 2900,
+  "base_cost": 1600,
   "growth": 1.0,
   "effects": [
    {
@@ -1759,7 +1981,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1779,12 +2001,12 @@
  {
   "id": "antenna_4",
   "name": "Antenna IV",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 3,
   "max_level": 1,
-  "base_cost": 6400,
+  "base_cost": 4000,
   "growth": 1.0,
   "effects": [
    {
@@ -1794,7 +2016,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1814,12 +2036,12 @@
  {
   "id": "antenna_5",
   "name": "Antenna V",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 4,
   "max_level": 1,
-  "base_cost": 14000,
+  "base_cost": 9500,
   "growth": 1.0,
   "effects": [
    {
@@ -1829,7 +2051,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1849,12 +2071,12 @@
  {
   "id": "antenna_6",
   "name": "Antenna VI",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 5,
   "max_level": 1,
-  "base_cost": 31000,
+  "base_cost": 24000,
   "growth": 1.0,
   "effects": [
    {
@@ -1864,7 +2086,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1884,12 +2106,12 @@
  {
   "id": "antenna_7",
   "name": "Antenna VII",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 6,
   "max_level": 1,
-  "base_cost": 68000,
+  "base_cost": 60000,
   "growth": 1.0,
   "effects": [
    {
@@ -1899,7 +2121,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1919,12 +2141,12 @@
  {
   "id": "antenna_8",
   "name": "Antenna VIII",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 7,
   "max_level": 1,
-  "base_cost": 150000,
+  "base_cost": 140000,
   "growth": 1.0,
   "effects": [
    {
@@ -1934,7 +2156,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1954,12 +2176,12 @@
  {
   "id": "antenna_9",
   "name": "Antenna IX",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 8,
   "max_level": 1,
-  "base_cost": 330000,
+  "base_cost": 320000,
   "growth": 1.0,
   "effects": [
    {
@@ -1969,7 +2191,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -1989,12 +2211,12 @@
  {
   "id": "antenna_10",
   "name": "Antenna X",
-  "desc": "+50% to all Data, and new Static and events appear.",
+  "desc": "+27% to all Data (it stacks), and new Static and events appear.",
   "branch": "signal",
   "col": -0.5,
   "row": 9,
   "max_level": 1,
-  "base_cost": 720000,
+  "base_cost": 800000,
   "growth": 1.0,
   "effects": [
    {
@@ -2004,7 +2226,7 @@
    },
    {
     "stat": "antenna_data_mult",
-    "per_level": 0.5,
+    "per_level": 0.27,
     "mode": "mult"
    },
    {
@@ -2109,7 +2331,10 @@
   ],
   "star": false,
   "icon": "pop",
-  "display_stat": "max_blobs"
+  "display_stat": "max_blobs",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "static_density_4",
@@ -2139,7 +2364,10 @@
   ],
   "star": false,
   "icon": "pop",
-  "display_stat": "max_blobs"
+  "display_stat": "max_blobs",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "night_storage",
@@ -2163,7 +2391,10 @@
    "static_density_3"
   ],
   "star": true,
-  "icon": "capacity"
+  "icon": "capacity",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "event_rewards_1",
@@ -2211,7 +2442,10 @@
    "event_rewards_1"
   ],
   "star": false,
-  "icon": "shield"
+  "icon": "shield",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "event_rewards_3",
@@ -2235,7 +2469,10 @@
    "event_rewards_2"
   ],
   "star": false,
-  "icon": "shield"
+  "icon": "shield",
+  "unlock": {
+   "antenna": 5
+  }
  },
  {
   "id": "data_value_1",
@@ -2307,7 +2544,10 @@
    "data_value_2"
   ],
   "star": false,
-  "icon": "all_data"
+  "icon": "all_data",
+  "unlock": {
+   "antenna": 2
+  }
  },
  {
   "id": "data_value_4",
@@ -2331,7 +2571,10 @@
    "data_value_3"
   ],
   "star": false,
-  "icon": "all_data"
+  "icon": "all_data",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "data_value_5",
@@ -2355,7 +2598,10 @@
    "data_value_4"
   ],
   "star": false,
-  "icon": "all_data"
+  "icon": "all_data",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "data_value_6",
@@ -2379,7 +2625,10 @@
    "data_value_5"
   ],
   "star": false,
-  "icon": "all_data"
+  "icon": "all_data",
+  "unlock": {
+   "antenna": 8
+  }
  },
  {
   "id": "golden_chance_1",
@@ -2394,7 +2643,7 @@
   "effects": [
    {
     "stat": "golden_chance_pct",
-    "per_level": 0.5,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -2403,7 +2652,10 @@
    "data_value_3"
   ],
   "star": false,
-  "icon": "golden_chance"
+  "icon": "golden_chance",
+  "unlock": {
+   "antenna": 3
+  }
  },
  {
   "id": "golden_chance_2",
@@ -2418,7 +2670,7 @@
   "effects": [
    {
     "stat": "golden_chance_pct",
-    "per_level": 0.5,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -2427,7 +2679,10 @@
    "golden_chance_1"
   ],
   "star": false,
-  "icon": "golden_chance"
+  "icon": "golden_chance",
+  "unlock": {
+   "antenna": 4
+  }
  },
  {
   "id": "golden_chance_3",
@@ -2442,7 +2697,7 @@
   "effects": [
    {
     "stat": "golden_chance_pct",
-    "per_level": 0.5,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -2451,7 +2706,10 @@
    "golden_chance_2"
   ],
   "star": false,
-  "icon": "golden_chance"
+  "icon": "golden_chance",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "golden_chance_4",
@@ -2466,7 +2724,7 @@
   "effects": [
    {
     "stat": "golden_chance_pct",
-    "per_level": 0.5,
+    "per_level": 0.3,
     "mode": "add"
    }
   ],
@@ -2475,7 +2733,10 @@
    "golden_chance_3"
   ],
   "star": false,
-  "icon": "golden_chance"
+  "icon": "golden_chance",
+  "unlock": {
+   "antenna": 8
+  }
  },
  {
   "id": "lucky_shift",
@@ -2499,7 +2760,10 @@
    "golden_chance_2"
   ],
   "star": true,
-  "icon": "lucky"
+  "icon": "lucky",
+  "unlock": {
+   "antenna": 6
+  }
  },
  {
   "id": "open_channel",

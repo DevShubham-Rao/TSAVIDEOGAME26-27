@@ -505,7 +505,8 @@ namespace SignalLost
                 v.Fill.color = owned ? Color.Lerp(new Color(0.05f, 0.08f, 0.17f, 1f), c, 0.55f) : new Color(0.04f, 0.06f, 0.13f, 1f);
                 v.Icon.color = new Color(1f, 1f, 1f, owned || reach ? 1f : 0.35f);
                 bool showCost = u.id != SkillTree.CenterId && !owned;
-                v.Cost.text = !showCost ? "" : (reach ? CostText(u) : (u.unlock != null && !string.IsNullOrEmpty(u.unlock.ending) ? "SEE ENDING" : "LOCKED"));
+                v.Cost.text = !showCost ? "" : (reach ? CostText(u) : (u.unlock != null && !string.IsNullOrEmpty(u.unlock.ending) ? "SEE ENDING"
+                    : (u.unlock != null && u.unlock.antenna > GameStats.Antenna && SkillTree.I.IsReachable(u) ? "ANTENNA " + u.unlock.antenna : "LOCKED")));
                 v.Cost.color = afford ? Palette.Gold : new Color(0.7f, 0.7f, 0.8f, 0.9f);
                 v.Glow.color = new Color(c.r, c.g, c.b, afford ? 0.35f : (owned ? 0.15f : 0f));
             }
@@ -535,7 +536,13 @@ namespace SignalLost
         private static string AntennaDesc(int n)
         {
             BalanceData b = Balance.B;
-            System.Text.StringBuilder sb = new System.Text.StringBuilder("+50% to ALL Data you earn. ");
+            double per = 0d;
+            UpgradeDef self = Balance.I.Upgrade("antenna_" + n);
+            if (self != null) foreach (UpgradeEffect e in self.AllEffects()) if (e.stat == "antenna_data_mult") per = e.perLevel;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("+" + Mathf.RoundToInt((float)(per * 100d)) + "% to ALL Data you earn (stacks with every Antenna). ");
+            int gated = 0;
+            foreach (UpgradeDef u in Balance.I.Upgrades) if (!u.deep && u.unlock != null && u.unlock.antenna == n) gated++;
+            if (gated > 0) sb.Append("Opens " + gated + " locked upgrade" + (gated == 1 ? "" : "s") + ". ");
             List<string> unlocks = new List<string>();
             foreach (BlobTypeDef t in b.blobs)
             {
@@ -611,7 +618,7 @@ namespace SignalLost
             double now = SkillTree.I.Stat(stat);
             if (owned) return Format(u.display, now);
             double next = SkillTree.I.StatPreview(u, stat, 1);
-            return Format(u.display, now) + "  →  " + Format(u.display, next);
+            return Format(u.display, now) + "  ->  " + Format(u.display, next);
         }
 
         private static string Format(string display, double v)

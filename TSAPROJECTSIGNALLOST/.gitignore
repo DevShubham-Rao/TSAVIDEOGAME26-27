@@ -32,3 +32,6 @@ sysinfo.txt
 crashlytics-buildsettings.json
 .DS_Store
 Thumbs.db
+
+# Playtest bot output (Tools > Auto-Balance)
+/PlaytestResults/

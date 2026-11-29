@@ -4,7 +4,8 @@ namespace SignalLost
 {
     /// <summary>
     /// Every correct sort or pop within the combo window adds +1. Multiplier = 1 + combo x 0.05, capped at
-    /// 5x (10x with Overload). Decays to 0 after the window passes without an action.
+    /// GameStats.ComboCap (x2.5 base, raised by the Max Combo nodes). Decays to 0 after the window passes
+    /// without an action.
     /// SPEC-ASSUMPTION: only the player's own pops and sorts build combo; drones do not.
     /// </summary>
     public class ComboTracker : MonoBehaviour

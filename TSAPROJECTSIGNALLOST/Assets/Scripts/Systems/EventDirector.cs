@@ -16,6 +16,8 @@ namespace SignalLost
 
         public bool Running { get; private set; }
         public EventDef Current { get; private set; }
+        /// <summary>The puzzle being played right now (null between events).</summary>
+        public PuzzleEvent ActivePuzzle { get { return active; } }
 
         private float timer;
         private int hullLeakSuccesses;
@@ -187,7 +189,7 @@ namespace SignalLost
             bool guided = TutorialDirector.I != null && TutorialDirector.I.BeginEventTip(def);
             if (guided) limit *= Balance.B.tutorial.firstEventTimeMult;
             yield return active.Play(limit);
-            bool success = active.Succeeded || guided;
+            bool success = (active.BotResult.HasValue ? active.BotResult.Value : active.Succeeded) || guided;
 
             if (success)
             {

@@ -74,7 +74,15 @@ namespace SignalLost
         public static int ExtraBitsPerPop { get { return (int)Math.Round(T("bits_per_pop")); } }
 
         public static float ComboWindow { get { return (float)(T("combo_window") + BuffAdd("combo_window")); } }
-        public static float ComboCap { get { return B.combo.cap; } }
+        /// <summary>Max combo multiplier: base x2.5 (stat_base.combo_cap), +x0.5 per Max Combo node.</summary>
+        public static float ComboCap
+        {
+            get
+            {
+                double cap = T("combo_cap");
+                return cap > 1d ? (float)cap : B.combo.cap;
+            }
+        }
 
         // ---------- sweep ----------
 

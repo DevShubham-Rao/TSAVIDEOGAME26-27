@@ -15,6 +15,17 @@ namespace SignalLost
 
         public bool Succeeded { get; protected set; }
 
+        /// <summary>
+        /// Automated playtest bot only: ends the puzzle early with this result (the bot "plays" the puzzle
+        /// with a human-like success rate instead of clicking UI). Null in normal play.
+        /// </summary>
+        public bool? BotResult { get; private set; }
+
+        public void BotFinish(bool success)
+        {
+            BotResult = success;
+        }
+
         protected PuzzleEvent(EventDef def, EventOverlay ui)
         {
             Def = def;
@@ -49,7 +60,7 @@ namespace SignalLost
         protected IEnumerator Countdown(float limit, Func<bool> done, Action tick = null)
         {
             float t = limit;
-            while (t > 0f && !done())
+            while (t > 0f && !done() && !BotResult.HasValue)
             {
                 t -= Time.deltaTime;
                 if (UI != null) UI.SetTimer(Mathf.Clamp01(t / limit), t);

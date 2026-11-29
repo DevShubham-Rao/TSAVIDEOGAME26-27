@@ -546,8 +546,9 @@ namespace SignalLost
             // Coyote time: once the bar is empty the combo lives on for a moment; show a flickering sliver.
             comboFill.fillAmount = ct.InGrace ? 0.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 20f) : ct.TimeLeft01;
             comboFill.color = ct.InGrace ? new Color(cc.r, cc.g, cc.b, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 20f)) : cc;
-            comboMultText.text = "x" + ct.Mult.ToString("0.00");
-            comboMultText.color = cc;
+            bool capped = combo > 0 && ct.Mult >= GameStats.ComboCap - 0.001f;
+            comboMultText.text = "x" + ct.Mult.ToString("0.00") + (capped ? " <size=50%>MAX</size>" : "");
+            comboMultText.color = capped ? Palette.Gold : cc;
             comboCountText.text = "COMBO " + combo;
             float width = 38f + 3f * SkillTree.I.TierCount("combo_window");
             comboBg.rectTransform.sizeDelta = new Vector2(width, 340f);

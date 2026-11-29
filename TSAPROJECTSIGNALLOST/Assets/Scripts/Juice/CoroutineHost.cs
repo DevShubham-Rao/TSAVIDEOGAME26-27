@@ -32,10 +32,22 @@ namespace SignalLost
             }
         }
 
+        /// <summary>
+        /// Base game speed (1 = normal). Only the automated playtest bot changes it; pause, hitstop and slow-mo
+        /// still apply on top. Clamped to 0.25..4 so a single frame never advances too much gameplay time.
+        /// </summary>
+        public static float SpeedMultiplier
+        {
+            get { return speedMultiplier; }
+            set { speedMultiplier = Mathf.Clamp(value, 0.25f, 4f); }
+        }
+        private static float speedMultiplier = 1f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             Paused = false;
+            speedMultiplier = 1f;
         }
 
         private void Awake()
@@ -90,6 +102,7 @@ namespace SignalLost
             if (Paused) scale = 0f;
             else if (now < hitstopUntil) scale = hitstopScale;
             else if (now < slowUntil) scale = slowScale;
+            scale *= speedMultiplier;
             if (!Mathf.Approximately(Time.timeScale, scale)) Time.timeScale = scale;
         }
 

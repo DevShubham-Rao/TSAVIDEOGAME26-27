@@ -115,7 +115,7 @@
     "tint": "#FFD23B",
     "weight": 0.8,
     "params": {
-      "blob_count": 15
+      "blob_count": 8
     },
     "reward": {
       "kind": "none"

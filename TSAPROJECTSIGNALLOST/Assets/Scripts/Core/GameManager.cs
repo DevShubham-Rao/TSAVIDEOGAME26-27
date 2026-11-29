@@ -51,9 +51,11 @@ namespace SignalLost
         private Dictionary<string, double> flags = new Dictionary<string, double>();
         private float autoPenaltyUntil;
 
-        // Data/sec: income bucketed into 0.25 s slots over the last 4 seconds.
-        private const float BucketSize = 0.25f;
-        private const int BucketCount = 16;
+        // Production Data/sec: crunch income only (not event or mail payouts), bucketed into 1 s slots of
+        // gameplay time over the last 30 s. Event rewards are "N seconds of production", so counting their
+        // own payouts here would feed back into the next reward and snowball without limit.
+        private const float BucketSize = 1f;
+        private const int BucketCount = 31;
         private readonly double[] buckets = new double[BucketCount];
         private int bucketIndex;
         private float bucketTimer;
@@ -184,7 +186,7 @@ namespace SignalLost
         {
             if (!IsReady) return;
             if (State == GameState.Playing && !IsPaused) Tracking.playSeconds += Time.unscaledDeltaTime;
-            bucketTimer += Time.unscaledDeltaTime;
+            bucketTimer += Time.deltaTime;
             while (bucketTimer >= BucketSize)
             {
                 bucketTimer -= BucketSize;
@@ -195,13 +197,17 @@ namespace SignalLost
 
         // ---------------- Data wallet ----------------
 
-        /// <summary>Adds Data. Coins fly from worldPos to the counter, which only ticks up as they land.</summary>
-        public void Earn(double amount, Vector3 worldPos, int coinCount)
+        /// <summary>
+        /// Adds Data. Coins fly from worldPos to the counter, which only ticks up as they land. production is
+        /// true for crunch income only; rewards (events, mail, tutorial) pass false so they never count
+        /// toward <see cref="DataPerSec"/>.
+        /// </summary>
+        public void Earn(double amount, Vector3 worldPos, int coinCount, bool production = false)
         {
             if (amount <= 0d || double.IsNaN(amount)) return;
             Data += amount;
             LifetimeData += amount;
-            buckets[bucketIndex] += amount;
+            if (production) buckets[bucketIndex] += amount;
             int spawned = coinCount > 0 ? Juice.CoinBurst(worldPos, amount, coinCount) : 0;
             if (spawned > 0) PendingVisual += amount;
             else EventBus.RaiseCoinLanded(amount);
@@ -261,7 +267,7 @@ namespace SignalLost
             return true;
         }
 
-        /// <summary>Rolling average of all income over the last few seconds.</summary>
+        /// <summary>Rolling average of crunch (production) income over the last 30 s of gameplay.</summary>
         public double DataPerSec
         {
             get
