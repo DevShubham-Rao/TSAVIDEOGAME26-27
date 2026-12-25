@@ -1,13 +1,152 @@
 [
   {
+    "id": "power_surge",
+    "name": "Power Surge",
+    "type": "logical",
+    "puzzle": "sequence",
+    "unlock_antenna": 0,
+    "base_time": 9.0,
+    "warning": "POWER SURGE!",
+    "instructions": "REPEAT THE PATTERN",
+    "warning_sound": "alarm",
+    "tint": "#3BF0FF",
+    "weight": 1.0,
+    "params": {
+      "sequence_min": 3,
+      "sequence_max": 6,
+      "node_count": 6,
+      "show_step": 0.45
+    },
+    "reward": {
+      "kind": "data_seconds",
+      "amount": 25
+    },
+    "fail": {
+      "kind": "drone_pause",
+      "seconds": 5
+    },
+    "unlock_day": 1,
+    "skill": "pop",
+    "lesson": "Memory trick: group long patterns into twos and threes."
+  },
+  {
+    "id": "decode",
+    "name": "Decode",
+    "type": "logical",
+    "puzzle": "decode",
+    "unlock_antenna": 0,
+    "unlock_day": 2,
+    "skill": "signal",
+    "base_time": 20.0,
+    "warning": "INCOMING MESSAGE!",
+    "instructions": "PICK THE MATCH",
+    "warning_sound": "mail",
+    "tint": "#FF4BE1",
+    "weight": 1.2,
+    "params": {
+      "rounds": 3
+    },
+    "reward": {
+      "kind": "data_seconds",
+      "amount": 25
+    },
+    "fail": {
+      "kind": "none"
+    },
+    "lesson": "Computers shrink files this way. It is called run-length encoding."
+  },
+  {
+    "id": "signal_rush",
+    "name": "Signal Rush",
+    "type": "logical",
+    "puzzle": "rush",
+    "unlock_antenna": 0,
+    "base_time": 14.0,
+    "warning": "INCOMING!",
+    "instructions": "SORT THE BITS!",
+    "warning_sound": "alarm",
+    "tint": "#7CFF3B",
+    "weight": 1.0,
+    "params": {
+      "blob_count": 16,
+      "sort_mult": 2,
+      "success_sorts": 6
+    },
+    "reward": {
+      "kind": "none"
+    },
+    "fail": {
+      "kind": "none"
+    },
+    "unlock_day": 2,
+    "skill": "sweep",
+    "lesson": "Scientists sort starlight by color to learn what stars are made of."
+  },
+  {
+    "id": "tune",
+    "name": "Tune the Dish",
+    "type": "environmental",
+    "puzzle": "tune",
+    "unlock_antenna": 0,
+    "unlock_day": 3,
+    "skill": "signal",
+    "base_time": 18.0,
+    "warning": "SIGNAL DRIFTING!",
+    "instructions": "MATCH THE PINK WAVE",
+    "warning_sound": "alarm",
+    "tint": "#3BF0FF",
+    "weight": 1.2,
+    "params": {
+      "rounds": 2
+    },
+    "reward": {
+      "kind": "buff",
+      "buff": "all_data",
+      "amount": 1.0,
+      "seconds": 30
+    },
+    "fail": {
+      "kind": "none"
+    },
+    "lesson": "Wave height is amplitude. Waves per second is frequency."
+  },
+  {
+    "id": "hull_leak",
+    "name": "Hull Leak",
+    "type": "environmental",
+    "puzzle": "patch",
+    "unlock_antenna": 0,
+    "base_time": 7.0,
+    "warning": "HULL LEAK!",
+    "instructions": "CLICK EVERY LEAK",
+    "warning_sound": "alarm",
+    "tint": "#3BC8FF",
+    "weight": 1.0,
+    "params": {
+      "leaks_min": 3,
+      "leaks_max": 5,
+      "stat_point_every": 3
+    },
+    "reward": {
+      "kind": "data_seconds",
+      "amount": 25
+    },
+    "fail": {
+      "kind": "combo_reset"
+    },
+    "unlock_day": 3,
+    "skill": "station",
+    "lesson": "In 2018, astronauts patched a Space Station leak with epoxy and tape."
+  },
+  {
     "id": "solar_flare",
     "name": "Solar Flare",
     "type": "environmental",
     "puzzle": "mash",
-    "unlock_antenna": 1,
+    "unlock_antenna": 2,
     "base_time": 5.0,
     "warning": "SOLAR FLARE!",
-    "instructions": "MASH THE SHIELD!  (click it, or tap SPACE)",
+    "instructions": "MASH THE SHIELD!  (or SPACE)",
     "warning_sound": "alarm",
     "tint": "#FF8A3B",
     "weight": 1.0,
@@ -24,83 +163,10 @@
     "fail": {
       "kind": "freeze_blobs",
       "seconds": 3
-    }
-  },
-  {
-    "id": "power_surge",
-    "name": "Power Surge",
-    "type": "logical",
-    "puzzle": "sequence",
-    "unlock_antenna": 2,
-    "base_time": 8.0,
-    "warning": "POWER SURGE!",
-    "instructions": "TAP THE WIRES IN THE SAME ORDER",
-    "warning_sound": "alarm",
-    "tint": "#3BF0FF",
-    "weight": 1.0,
-    "params": {
-      "sequence_min": 3,
-      "sequence_max": 6,
-      "node_count": 6,
-      "show_step": 0.45
     },
-    "reward": {
-      "kind": "data_seconds",
-      "amount": 60
-    },
-    "fail": {
-      "kind": "drone_pause",
-      "seconds": 5
-    }
-  },
-  {
-    "id": "hull_leak",
-    "name": "Hull Leak",
-    "type": "environmental",
-    "puzzle": "patch",
-    "unlock_antenna": 3,
-    "base_time": 7.0,
-    "warning": "HULL LEAK!",
-    "instructions": "CLICK EVERY LEAK TO PATCH IT",
-    "warning_sound": "alarm",
-    "tint": "#3BC8FF",
-    "weight": 1.0,
-    "params": {
-      "leaks_min": 3,
-      "leaks_max": 5,
-      "stat_point_every": 3
-    },
-    "reward": {
-      "kind": "data_seconds",
-      "amount": 30
-    },
-    "fail": {
-      "kind": "combo_reset"
-    }
-  },
-  {
-    "id": "signal_rush",
-    "name": "Signal Rush",
-    "type": "logical",
-    "puzzle": "rush",
-    "unlock_antenna": 4,
-    "base_time": 12.0,
-    "warning": "INCOMING!",
-    "instructions": "SWEEP THE BITS INTO THEIR CHUTES!  (5x CRUNCH DATA)",
-    "warning_sound": "alarm",
-    "tint": "#7CFF3B",
-    "weight": 1.0,
-    "params": {
-      "blob_count": 24,
-      "sort_mult": 5,
-      "success_sorts": 10
-    },
-    "reward": {
-      "kind": "none"
-    },
-    "fail": {
-      "kind": "none"
-    }
+    "unlock_day": 1,
+    "skill": "pop",
+    "lesson": "Real solar flares can black out radio on Earth."
   },
   {
     "id": "golden_swarm",
@@ -110,18 +176,19 @@
     "unlock_antenna": 6,
     "base_time": 6.0,
     "warning": "GOLDEN SWARM!",
-    "instructions": "POP EVERY GOLDEN BLOB!",
+    "instructions": "POP ALL THE GOLD!",
     "warning_sound": "golden",
     "tint": "#FFD23B",
     "weight": 0.8,
     "params": {
-      "blob_count": 8
+      "blob_count": 5
     },
     "reward": {
       "kind": "none"
     },
     "fail": {
       "kind": "none"
-    }
+    },
+    "unlock_day": 1
   }
 ]

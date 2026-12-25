@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace SignalLost
 {
     /// <summary>
-    /// Routes Esc / P / M through the modal stack (confirm > settings > cutscene > menu > pause > panels),
+    /// Routes Esc / P / M through the modal stack (confirm > day log > settings > cutscene > menu > pause > panels),
     /// applies the UI Scale setting, and answers "is a modal open" for the event and tutorial systems.
     /// </summary>
     public class UIManager : MonoBehaviour
@@ -86,6 +86,11 @@ namespace SignalLost
             if (ConfirmDialog.I != null && ConfirmDialog.I.IsOpen)
             {
                 if (cancel) ConfirmDialog.I.Cancel();
+                return;
+            }
+            if (DayLogScreen.IsOpen)
+            {
+                if (cancel) DayLogScreen.CloseIfOpen();
                 return;
             }
             if (SettingsScreen.I != null && SettingsScreen.I.IsOpen)

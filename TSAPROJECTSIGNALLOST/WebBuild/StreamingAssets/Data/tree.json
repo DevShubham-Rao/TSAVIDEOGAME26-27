@@ -1,0 +1,2095 @@
+[
+ {
+  "id": "core",
+  "name": "Halcyon Station",
+  "desc": "Your station. Every upgrade raises a skill.",
+  "branch": "center",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 0,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [],
+  "star": false,
+  "icon": "antenna"
+ },
+ {
+  "id": "pop_power_1",
+  "name": "Pop Power I",
+  "desc": "Increase Pop Power",
+  "branch": "pop",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 30,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "click_power",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "core"
+  ],
+  "star": false,
+  "icon": "pop",
+  "tier": 1
+ },
+ {
+  "id": "pop_a",
+  "name": "Chain Spark or Shockwave",
+  "desc": "Pick one.",
+  "branch": "pop",
+  "col": -0.6,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 200,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "pop_power_1"
+  ],
+  "star": true,
+  "icon": "spark",
+  "cores": 1,
+  "tier": 1,
+  "options": [
+   {
+    "id": "chain_spark",
+    "name": "Chain Spark",
+    "desc": "40% of pops zap a neighbor.",
+    "icon": "spark",
+    "effects": [
+     {
+      "stat": "chain_pop",
+      "per_level": 0.4,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "shockwave_pop",
+    "name": "Shockwave",
+    "desc": "Every 10th click blasts the area.",
+    "icon": "clicker",
+    "effects": [
+     {
+      "stat": "shockwave",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pop_power_2",
+  "name": "Pop Power II",
+  "desc": "Increase Pop Power",
+  "branch": "pop",
+  "col": 0.6,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 380,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "click_power",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "pop_power_1"
+  ],
+  "star": false,
+  "icon": "pop",
+  "tier": 2
+ },
+ {
+  "id": "pop_b",
+  "name": "Splash Click or Crits",
+  "desc": "Pick one.",
+  "branch": "pop",
+  "col": -0.6,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 530,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "pop_a",
+   "pop_power_2"
+  ],
+  "star": true,
+  "icon": "radius",
+  "cores": 2,
+  "tier": 2,
+  "options": [
+   {
+    "id": "pop_area_1",
+    "name": "Splash Click",
+    "desc": "Clicks hit everything close by.",
+    "icon": "radius",
+    "effects": [
+     {
+      "stat": "pop_area",
+      "per_level": 0.5,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "crit_pop_1",
+    "name": "Crits",
+    "desc": "15% of clicks: 3x bits.",
+    "icon": "lucky",
+    "effects": [
+     {
+      "stat": "crit_chance",
+      "per_level": 0.15,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pop_power_3",
+  "name": "Pop Power III",
+  "desc": "Increase Pop Power",
+  "branch": "pop",
+  "col": 0.6,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 1100,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "click_power",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "pop_power_2"
+  ],
+  "star": false,
+  "icon": "pop",
+  "tier": 3
+ },
+ {
+  "id": "pop_c",
+  "name": "Big Combo or Extra Bits",
+  "desc": "Pick one.",
+  "branch": "pop",
+  "col": 0,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 2100,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "pop_b",
+   "pop_power_3"
+  ],
+  "star": true,
+  "icon": "combo_window",
+  "cores": 4,
+  "tier": 3,
+  "options": [
+   {
+    "id": "combo_buffer",
+    "name": "Big Combo",
+    "desc": "Combo cap x5. Lasts longer.",
+    "icon": "combo_window",
+    "effects": [
+     {
+      "stat": "combo_cap",
+      "per_level": 2,
+      "mode": "add"
+     },
+     {
+      "stat": "combo_window",
+      "per_level": 0.5,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "extra_bits",
+    "name": "Extra Bits",
+    "desc": "+1 bit from every pop.",
+    "icon": "all_data",
+    "effects": [
+     {
+      "stat": "bits_per_pop",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pop_d",
+  "name": "Chain Reactor or Critical Mass",
+  "desc": "Pick one.",
+  "branch": "pop",
+  "col": 0,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 8800,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "pop_c"
+  ],
+  "star": true,
+  "icon": "overclock",
+  "cores": 7,
+  "tier": 4,
+  "options": [
+   {
+    "id": "chain_reactor",
+    "name": "Chain Reactor",
+    "desc": "+40% sparks. Each jumps 3 times.",
+    "icon": "overclock",
+    "effects": [
+     {
+      "stat": "chain_pop",
+      "per_level": 0.4,
+      "mode": "add"
+     },
+     {
+      "stat": "chain_jumps",
+      "per_level": 2,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "critical_mass",
+    "name": "Critical Mass",
+    "desc": "+15% crits. Crits give 5x bits.",
+    "icon": "xp_mult",
+    "effects": [
+     {
+      "stat": "crit_chance",
+      "per_level": 0.15,
+      "mode": "add"
+     },
+     {
+      "stat": "crit_bits_mult",
+      "per_level": 2,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pop_e",
+  "name": "Overcharge or Deadeye",
+  "desc": "Pick one.",
+  "branch": "pop",
+  "col": 0,
+  "row": 5,
+  "max_level": 1,
+  "base_cost": 140000,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "pop_d"
+  ],
+  "star": true,
+  "icon": "star",
+  "cores": 16,
+  "tier": 6,
+  "options": [
+   {
+    "id": "overcharge",
+    "name": "Overcharge",
+    "desc": "At max combo, every pop sparks.",
+    "icon": "star",
+    "effects": [
+     {
+      "stat": "overcharge",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "deadeye_protocol",
+    "name": "Deadeye",
+    "desc": "Every 5th click is a crit.",
+    "icon": "clicker",
+    "effects": [
+     {
+      "stat": "deadeye_every",
+      "per_level": 5,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweep_a",
+  "name": "Big Tank or Strong Suction",
+  "desc": "Pick one.",
+  "branch": "sweep",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 140,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "core"
+  ],
+  "star": true,
+  "icon": "capacity",
+  "cores": 1,
+  "tier": 1,
+  "options": [
+   {
+    "id": "tank_size_1",
+    "name": "Big Tank",
+    "desc": "Tank holds 6 more bits.",
+    "icon": "capacity",
+    "effects": [
+     {
+      "stat": "vacuum_capacity",
+      "per_level": 6,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "suction_radius_1",
+    "name": "Strong Suction",
+    "desc": "60% more reach. Pulls faster.",
+    "icon": "suction",
+    "effects": [
+     {
+      "stat": "vacuum_radius",
+      "per_level": 0.6,
+      "mode": "add"
+     },
+     {
+      "stat": "sweep_speed",
+      "per_level": 0.4,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweep_b",
+  "name": "Magnet Pulse or Bit Magnet",
+  "desc": "Pick one.",
+  "branch": "sweep",
+  "col": 0,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 430,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "sweep_a"
+  ],
+  "star": true,
+  "icon": "magnet",
+  "cores": 2,
+  "tier": 2,
+  "options": [
+   {
+    "id": "magnet_pulse",
+    "name": "Magnet Pulse",
+    "desc": "Bits jump to chutes every 10 s.",
+    "icon": "magnet",
+    "effects": [
+     {
+      "stat": "magnet_pulse",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "bit_magnet_1",
+    "name": "Bit Magnet",
+    "desc": "Bits drift to your vacuum.",
+    "icon": "rhythm",
+    "effects": [
+     {
+      "stat": "bit_magnet",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweep_c",
+  "name": "Huge Tank or Spectrum Lens",
+  "desc": "Pick one.",
+  "branch": "sweep",
+  "col": 0,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 1300,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "sweep_b"
+  ],
+  "star": true,
+  "icon": "capacity",
+  "cores": 4,
+  "tier": 3,
+  "options": [
+   {
+    "id": "tank_size_2",
+    "name": "Huge Tank",
+    "desc": "Tank holds 15 more bits.",
+    "icon": "capacity",
+    "effects": [
+     {
+      "stat": "vacuum_capacity",
+      "per_level": 15,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "spectrum_lens",
+    "name": "Spectrum Lens",
+    "desc": "Mixed colors pay double bonus.",
+    "icon": "charm",
+    "effects": [
+     {
+      "stat": "spectrum_bonus",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweep_d",
+  "name": "One Chute or Magnet Storm",
+  "desc": "Pick one.",
+  "branch": "sweep",
+  "col": 0,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 6100,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "sweep_c"
+  ],
+  "star": true,
+  "icon": "sort",
+  "cores": 7,
+  "tier": 4,
+  "options": [
+   {
+    "id": "universal_chute",
+    "name": "One Chute",
+    "desc": "One chute takes every color.",
+    "icon": "sort",
+    "effects": [
+     {
+      "stat": "universal_chute",
+      "per_level": 1,
+      "mode": "add"
+     },
+     {
+      "stat": "universal_value",
+      "per_level": 0.25,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "magnet_network",
+    "name": "Magnet Storm",
+    "desc": "Bits jump to chutes every 5 s.",
+    "icon": "magnet",
+    "effects": [
+     {
+      "stat": "magnet_pulse",
+      "per_level": 1,
+      "mode": "add"
+     },
+     {
+      "stat": "magnet_pulse_interval",
+      "per_level": -5,
+      "mode": "add"
+     },
+     {
+      "stat": "magnet_pulse_distance",
+      "per_level": 2,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweep_e",
+  "name": "Black Hole or Giant Vacuum",
+  "desc": "Pick one.",
+  "branch": "sweep",
+  "col": 0,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 120000,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "sweep_d"
+  ],
+  "star": true,
+  "icon": "star",
+  "cores": 16,
+  "tier": 6,
+  "options": [
+   {
+    "id": "black_hole",
+    "name": "Black Hole",
+    "desc": "Your vacuum eats RED Static.",
+    "icon": "star",
+    "effects": [
+     {
+      "stat": "black_hole",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "giant_vacuum",
+    "name": "Giant Vacuum",
+    "desc": "Double reach. +20 tank.",
+    "icon": "suction",
+    "effects": [
+     {
+      "stat": "vacuum_radius",
+      "per_level": 1.2,
+      "mode": "add"
+     },
+     {
+      "stat": "sweep_speed",
+      "per_level": 0.5,
+      "mode": "add"
+     },
+     {
+      "stat": "vacuum_capacity",
+      "per_level": 20,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_a",
+  "name": "Heavy Press or Big Compressor",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 170,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "core"
+  ],
+  "star": true,
+  "icon": "crunch",
+  "cores": 1,
+  "tier": 1,
+  "options": [
+   {
+    "id": "crunch_speed_1",
+    "name": "Heavy Press",
+    "desc": "Crunches pay 20% more.",
+    "icon": "crunch",
+    "effects": [
+     {
+      "stat": "compressor_mult",
+      "per_level": 0.2,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "compressor_size_1",
+    "name": "Big Compressor",
+    "desc": "+8 bits. Fuller loads pay more.",
+    "icon": "compressor",
+    "effects": [
+     {
+      "stat": "compressor_size",
+      "per_level": 8,
+      "mode": "add"
+     },
+     {
+      "stat": "crunch_speed",
+      "per_level": 0.4,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_b",
+  "name": "Drone or Zap Dish",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 480,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "station_a"
+  ],
+  "star": true,
+  "icon": "drone",
+  "cores": 2,
+  "tier": 2,
+  "options": [
+   {
+    "id": "drone_bay_1",
+    "name": "Drone",
+    "desc": "It sorts loose bits for you.",
+    "icon": "drone",
+    "effects": [
+     {
+      "stat": "drone_count",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "zap_dish",
+    "name": "Zap Dish",
+    "desc": "Pops a Static every 3 s.",
+    "icon": "antenna",
+    "effects": [
+     {
+      "stat": "auto_pop",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_c",
+  "name": "Titan Press or Jackpot",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 1600,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "station_b"
+  ],
+  "star": true,
+  "icon": "crunch",
+  "cores": 4,
+  "tier": 3,
+  "options": [
+   {
+    "id": "compressor_yield",
+    "name": "Titan Press",
+    "desc": "Crunches pay 30% more.",
+    "icon": "crunch",
+    "effects": [
+     {
+      "stat": "compressor_mult",
+      "per_level": 0.3,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "jackpot_press",
+    "name": "Jackpot",
+    "desc": "1 in 10 crunches pays 4x.",
+    "icon": "coin",
+    "effects": [
+     {
+      "stat": "jackpot_chance",
+      "per_level": 0.1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_d",
+  "name": "Fast Drone or Double Zap",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 5400,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "station_c"
+  ],
+  "star": true,
+  "icon": "drone",
+  "cores": 7,
+  "tier": 4,
+  "options": [
+   {
+    "id": "drone_tank_1",
+    "name": "Fast Drone",
+    "desc": "+1 drone. All fly 40% faster.",
+    "icon": "drone",
+    "effects": [
+     {
+      "stat": "drone_count",
+      "per_level": 1,
+      "mode": "add"
+     },
+     {
+      "stat": "drone_speed",
+      "per_level": 0.4,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "zap_twin",
+    "name": "Double Zap",
+    "desc": "+1 dish zap every 3 s.",
+    "icon": "antenna",
+    "effects": [
+     {
+      "stat": "auto_pop",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_e",
+  "name": "Huge Compressor or Overclock",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 32000,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "station_d"
+  ],
+  "star": true,
+  "icon": "compressor",
+  "cores": 11,
+  "tier": 5,
+  "options": [
+   {
+    "id": "industrial_press",
+    "name": "Huge Compressor",
+    "desc": "+15 bits. Fuller loads pay more.",
+    "icon": "compressor",
+    "effects": [
+     {
+      "stat": "compressor_size",
+      "per_level": 15,
+      "mode": "add"
+     },
+     {
+      "stat": "crunch_speed",
+      "per_level": 0.4,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "overclock",
+    "name": "Overclock",
+    "desc": "+25% crunches. Fast last 15 s.",
+    "icon": "overclock",
+    "effects": [
+     {
+      "stat": "compressor_mult",
+      "per_level": 0.25,
+      "mode": "add"
+     },
+     {
+      "stat": "overclock",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "station_f",
+  "name": "Drone Fleet or Zap Storm",
+  "desc": "Pick one.",
+  "branch": "station",
+  "col": 0,
+  "row": 5,
+  "max_level": 1,
+  "base_cost": 150000,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "station_e"
+  ],
+  "star": true,
+  "icon": "drone",
+  "cores": 16,
+  "tier": 6,
+  "options": [
+   {
+    "id": "fleet_dispatch",
+    "name": "Drone Fleet",
+    "desc": "+4 drones.",
+    "icon": "drone",
+    "effects": [
+     {
+      "stat": "drone_count",
+      "per_level": 4,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "zap_storm",
+    "name": "Zap Storm",
+    "desc": "+2 dish zaps every 3 s.",
+    "icon": "star",
+    "effects": [
+     {
+      "stat": "auto_pop",
+      "per_level": 2,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "antenna_1",
+  "name": "Antenna I",
+  "desc": "+10% Signal and Data. +10 s shifts.",
+  "branch": "signal",
+  "col": 0,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 70,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "shift_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "core"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 1
+ },
+ {
+  "id": "antenna_2",
+  "name": "Antenna II",
+  "desc": "+10% Signal and Data. +2 Static on screen.",
+  "branch": "signal",
+  "col": 0,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 300,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "max_blobs",
+    "per_level": 2,
+    "mode": "add"
+   },
+   {
+    "stat": "spawn_rate",
+    "per_level": 0.15,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_1"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 1
+ },
+ {
+  "id": "antenna_3",
+  "name": "Antenna III",
+  "desc": "+10% Signal and Data. New Static pick.",
+  "branch": "signal",
+  "col": 0,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 620,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_2"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 1
+ },
+ {
+  "id": "antenna_4",
+  "name": "Antenna IV",
+  "desc": "+10% Signal and Data. +10 s shifts.",
+  "branch": "signal",
+  "col": 0,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 1000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "shift_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_3"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 2
+ },
+ {
+  "id": "antenna_5",
+  "name": "Antenna V",
+  "desc": "+10% Signal and Data. The Static talks back.",
+  "branch": "signal",
+  "col": 0,
+  "row": 5,
+  "max_level": 1,
+  "base_cost": 1800,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_4"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 2
+ },
+ {
+  "id": "antenna_6",
+  "name": "Antenna VI",
+  "desc": "+10% Signal and Data. +1 Core every shift.",
+  "branch": "signal",
+  "col": 0,
+  "row": 6,
+  "max_level": 1,
+  "base_cost": 3300,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "shift_cores",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_5"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 3
+ },
+ {
+  "id": "antenna_7",
+  "name": "Antenna VII",
+  "desc": "+10% Signal and Data. +10 s shifts.",
+  "branch": "signal",
+  "col": 0,
+  "row": 7,
+  "max_level": 1,
+  "base_cost": 5000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "shift_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_6"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 3
+ },
+ {
+  "id": "antenna_8",
+  "name": "Antenna VIII",
+  "desc": "+10% Signal and Data. +2 Static on screen.",
+  "branch": "signal",
+  "col": 0,
+  "row": 8,
+  "max_level": 1,
+  "base_cost": 7000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "max_blobs",
+    "per_level": 2,
+    "mode": "add"
+   },
+   {
+    "stat": "spawn_rate",
+    "per_level": 0.15,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_7"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 4
+ },
+ {
+  "id": "antenna_9",
+  "name": "Antenna IX",
+  "desc": "+10% Signal and Data. Three steps left.",
+  "branch": "signal",
+  "col": 0,
+  "row": 9,
+  "max_level": 1,
+  "base_cost": 9500,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.1,
+    "mode": "add"
+   },
+   {
+    "stat": "data_mult",
+    "per_level": 0.1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_8"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 4
+ },
+ {
+  "id": "static_pick_1",
+  "name": "GREEN or GOLD",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 0,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "core"
+  ],
+  "star": true,
+  "icon": "pop",
+  "options": [
+   {
+    "id": "static_green",
+    "name": "GREEN",
+    "desc": "Splits into 3 reds. Big combos.",
+    "icon": "pop",
+    "effects": [
+     {
+      "stat": "static_green",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ],
+    "tint": "#7CFF3B"
+   },
+   {
+    "id": "static_gold",
+    "name": "GOLD",
+    "desc": "Rare. Runs away. Pays big.",
+    "icon": "gold",
+    "effects": [
+     {
+      "stat": "static_gold",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ],
+    "tint": "#FFD54A"
+   }
+  ],
+  "note": "You get the other one on Day 3."
+ },
+ {
+  "id": "static_pick_2",
+  "name": "MEGA or BURST",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": 1,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 0,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "antenna_3"
+  ],
+  "star": true,
+  "icon": "pop",
+  "options": [
+   {
+    "id": "static_mega",
+    "name": "MEGA",
+    "desc": "Huge. Splits into 4.",
+    "icon": "pop",
+    "effects": [
+     {
+      "stat": "static_mega",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ],
+    "tint": "#FF4BE1"
+   },
+   {
+    "id": "static_burst",
+    "name": "BURST",
+    "desc": "Pops everything around it.",
+    "icon": "burst",
+    "effects": [
+     {
+      "stat": "static_burst",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ],
+    "tint": "#FF8A3B"
+   }
+  ],
+  "note": "You get the other one at Antenna VI."
+ },
+ {
+  "id": "signal_a",
+  "name": "Overtime or More Static",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": 1,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 480,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "antenna_1"
+  ],
+  "star": true,
+  "icon": "speed",
+  "cores": 2,
+  "tier": 2,
+  "options": [
+   {
+    "id": "overtime_1",
+    "name": "Overtime",
+    "desc": "+15 s every shift.",
+    "icon": "speed",
+    "effects": [
+     {
+      "stat": "shift_seconds",
+      "per_level": 15,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "static_density_1",
+    "name": "More Static",
+    "desc": "+4 Static on screen.",
+    "icon": "pop",
+    "effects": [
+     {
+      "stat": "spawn_rate",
+      "per_level": 0.25,
+      "mode": "add"
+     },
+     {
+      "stat": "max_blobs",
+      "per_level": 4,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "open_channel",
+  "name": "Open Channel",
+  "desc": "Talk to the Static in mail.",
+  "branch": "signal",
+  "col": -1,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 290,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "open_channel",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_1"
+  ],
+  "star": true,
+  "icon": "mail",
+  "tier": 2
+ },
+ {
+  "id": "signal_b",
+  "name": "Puzzle Pro or Gold Finder",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": -1,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 1300,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "antenna_2"
+  ],
+  "star": true,
+  "icon": "shield",
+  "cores": 4,
+  "tier": 3,
+  "options": [
+   {
+    "id": "event_rewards_1",
+    "name": "Puzzle Pro",
+    "desc": "First puzzle pays 2 Cores.",
+    "icon": "shield",
+    "effects": [
+     {
+      "stat": "first_puzzle_core",
+      "per_level": 1,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "gold_finder",
+    "name": "Gold Finder",
+    "desc": "Gold shows up twice as often.",
+    "icon": "golden_chance",
+    "effects": [
+     {
+      "stat": "golden_chance",
+      "per_level": 0.02,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "signal_c",
+  "name": "Night Storage or Lucky Shift",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": -1,
+  "row": 5,
+  "max_level": 1,
+  "base_cost": 4800,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "antenna_4"
+  ],
+  "star": true,
+  "icon": "capacity",
+  "cores": 7,
+  "tier": 4,
+  "options": [
+   {
+    "id": "night_storage",
+    "name": "Night Storage",
+    "desc": "Keep half your floor bits.",
+    "icon": "capacity",
+    "effects": [
+     {
+      "stat": "night_storage",
+      "per_level": 0.5,
+      "mode": "add"
+     },
+     {
+      "stat": "night_storage_cap",
+      "per_level": 60,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "lucky_shift",
+    "name": "Lucky Shift",
+    "desc": "1 in 3 shifts: double Gold.",
+    "icon": "lucky",
+    "effects": [
+     {
+      "stat": "lucky_shift",
+      "per_level": 0.34,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "signal_d",
+  "name": "Double Overtime or Static Swarm",
+  "desc": "Pick one.",
+  "branch": "signal",
+  "col": 1,
+  "row": 7,
+  "max_level": 1,
+  "base_cost": 29000,
+  "growth": 1.0,
+  "effects": [],
+  "requires": [
+   "antenna_6"
+  ],
+  "star": true,
+  "icon": "speed",
+  "cores": 11,
+  "tier": 5,
+  "options": [
+   {
+    "id": "overtime_2",
+    "name": "Double Overtime",
+    "desc": "+25 s every shift.",
+    "icon": "speed",
+    "effects": [
+     {
+      "stat": "shift_seconds",
+      "per_level": 25,
+      "mode": "add"
+     }
+    ]
+   },
+   {
+    "id": "static_swarm",
+    "name": "Static Swarm",
+    "desc": "+6 Static on screen.",
+    "icon": "pop",
+    "effects": [
+     {
+      "stat": "spawn_rate",
+      "per_level": 0.35,
+      "mode": "add"
+     },
+     {
+      "stat": "max_blobs",
+      "per_level": 6,
+      "mode": "add"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "signal_lock_1",
+  "name": "Lock I: Power",
+  "desc": "Signal 93%. Two steps left.",
+  "branch": "signal",
+  "col": 0,
+  "row": 10,
+  "max_level": 1,
+  "base_cost": 10000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "signal_strength",
+    "per_level": 0.03,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "antenna_9"
+  ],
+  "star": false,
+  "icon": "compressor",
+  "cores": 4,
+  "unlock": {
+   "tasks": [
+    {
+     "counter": "bits_crunched",
+     "amount": 100
+    }
+   ]
+  }
+ },
+ {
+  "id": "signal_lock_2",
+  "name": "Lock II: Wave",
+  "desc": "Signal 96%. One step left.",
+  "branch": "signal",
+  "col": 0,
+  "row": 11,
+  "max_level": 1,
+  "base_cost": 11000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "signal_strength",
+    "per_level": 0.03,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "signal_lock_1"
+  ],
+  "star": false,
+  "icon": "antenna",
+  "cores": 5,
+  "unlock": {
+   "tasks": [
+    {
+     "counter": "events",
+     "amount": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "antenna_10",
+  "name": "Lock III: Full Signal",
+  "desc": "Signal 100%. You win!",
+  "branch": "signal",
+  "col": 0,
+  "row": 12,
+  "max_level": 1,
+  "base_cost": 13000,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "antenna",
+    "per_level": 1,
+    "mode": "add"
+   },
+   {
+    "stat": "signal_strength",
+    "per_level": 0.04,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "signal_lock_2"
+  ],
+  "star": true,
+  "icon": "star",
+  "cores": 5,
+  "unlock": {
+   "tasks": [
+    {
+     "counter": "sorts",
+     "amount": 150
+    }
+   ]
+  }
+ },
+ {
+  "id": "signal_beacon",
+  "name": "Signal Beacon",
+  "desc": "+2 Echoes each time. Price grows 50%.",
+  "branch": "signal",
+  "col": -1,
+  "row": 10,
+  "max_level": 30,
+  "base_cost": 10000,
+  "growth": 1.5,
+  "effects": [],
+  "requires": [
+   "antenna_9"
+  ],
+  "star": true,
+  "icon": "all_data",
+  "echoes": 2
+ },
+ {
+  "id": "head_start_1",
+  "name": "Head Start I",
+  "desc": "Start with 50 Data.",
+  "branch": "deep",
+  "col": -2,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 1,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "start_data",
+    "per_level": 50,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "coin",
+  "deep": true
+ },
+ {
+  "id": "head_start_2",
+  "name": "Head Start II",
+  "desc": "Start with 100 more Data.",
+  "branch": "deep",
+  "col": -2,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 2,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "start_data",
+    "per_level": 100,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "head_start_1"
+  ],
+  "star": false,
+  "icon": "coin",
+  "deep": true
+ },
+ {
+  "id": "veteran_hands_1",
+  "name": "Veteran Hands I",
+  "desc": "Combos last 0.4 s longer.",
+  "branch": "deep",
+  "col": -1,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 2,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_window",
+    "per_level": 0.4,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "clicker",
+  "deep": true
+ },
+ {
+  "id": "veteran_hands_2",
+  "name": "Veteran Hands II",
+  "desc": "Combos last 0.4 s longer.",
+  "branch": "deep",
+  "col": -1,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "combo_window",
+    "per_level": 0.4,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "veteran_hands_1"
+  ],
+  "star": false,
+  "icon": "clicker",
+  "deep": true
+ },
+ {
+  "id": "long_shift_1",
+  "name": "Long Shift I",
+  "desc": "+10 s every shift.",
+  "branch": "deep",
+  "col": 1,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 2,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "shift_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "rhythm",
+  "deep": true
+ },
+ {
+  "id": "long_shift_2",
+  "name": "Long Shift II",
+  "desc": "+10 s every shift.",
+  "branch": "deep",
+  "col": 1,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "shift_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "long_shift_1"
+  ],
+  "star": false,
+  "icon": "rhythm",
+  "deep": true
+ },
+ {
+  "id": "night_crew_1",
+  "name": "Night Crew",
+  "desc": "Start with a drone.",
+  "branch": "deep",
+  "col": 2,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "drone_count",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "drone",
+  "deep": true
+ },
+ {
+  "id": "echo_amplifier_1",
+  "name": "Echo Amplifier I",
+  "desc": "+3% all Data.",
+  "branch": "deep",
+  "col": 2,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 2,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "data_mult",
+    "per_level": 0.03,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "all_data",
+  "deep": true
+ },
+ {
+  "id": "echo_amplifier_2",
+  "name": "Echo Amplifier II",
+  "desc": "+3% all Data.",
+  "branch": "deep",
+  "col": 2,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "data_mult",
+    "per_level": 0.03,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "echo_amplifier_1"
+  ],
+  "star": false,
+  "icon": "all_data",
+  "deep": true
+ },
+ {
+  "id": "echo_amplifier_3",
+  "name": "Echo Amplifier III",
+  "desc": "+3% all Data.",
+  "branch": "deep",
+  "col": 2,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 4,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "data_mult",
+    "per_level": 0.03,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "echo_amplifier_2"
+  ],
+  "star": false,
+  "icon": "all_data",
+  "deep": true
+ },
+ {
+  "id": "prism_static",
+  "name": "Prism Signal",
+  "desc": "Prisms visit. Crack them for Prism Cores.",
+  "branch": "deep",
+  "col": 0,
+  "row": 0,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "prism_unlock",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": true,
+  "icon": "prism",
+  "deep": true
+ },
+ {
+  "id": "prism_time",
+  "name": "Patient Prism",
+  "desc": "Prisms stay 10 s longer.",
+  "branch": "deep",
+  "col": 0,
+  "row": 1,
+  "max_level": 1,
+  "base_cost": 2,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "prism_seconds",
+    "per_level": 10,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "prism_static"
+  ],
+  "star": false,
+  "icon": "prism",
+  "deep": true
+ },
+ {
+  "id": "prism_soft",
+  "name": "Soft Prism",
+  "desc": "Each layer needs 1 less bit.",
+  "branch": "deep",
+  "col": 0,
+  "row": 2,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "prism_soft",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "prism_time"
+  ],
+  "star": false,
+  "icon": "prism",
+  "deep": true
+ },
+ {
+  "id": "prism_twice",
+  "name": "Twin Prisms",
+  "desc": "Two Prisms every shift.",
+  "branch": "deep",
+  "col": 0,
+  "row": 3,
+  "max_level": 1,
+  "base_cost": 5,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "prism_visits",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [
+   "prism_soft"
+  ],
+  "star": false,
+  "icon": "prism",
+  "deep": true
+ },
+ {
+  "id": "memory_clear_channel",
+  "name": "Clear Channel Memory",
+  "desc": "+25% puzzle time.",
+  "branch": "deep",
+  "col": -1,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "event_timer_pct",
+    "per_level": 0.25,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "shield",
+  "unlock": {
+   "ending": "clear_channel"
+  },
+  "deep": true
+ },
+ {
+  "id": "memory_first_contact",
+  "name": "First Contact Memory",
+  "desc": "Open Channel from Day 1.",
+  "branch": "deep",
+  "col": 0,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "open_channel",
+    "per_level": 1,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "charm",
+  "unlock": {
+   "ending": "first_contact"
+  },
+  "deep": true
+ },
+ {
+  "id": "memory_become_signal",
+  "name": "Become the Signal Memory",
+  "desc": "5% of pops drop 1 extra bit.",
+  "branch": "deep",
+  "col": 1,
+  "row": 4,
+  "max_level": 1,
+  "base_cost": 3,
+  "growth": 1.0,
+  "effects": [
+   {
+    "stat": "bonus_bit_chance",
+    "per_level": 0.05,
+    "mode": "add"
+   }
+  ],
+  "requires": [],
+  "star": false,
+  "icon": "spark",
+  "unlock": {
+   "ending": "become_signal"
+  },
+  "deep": true
+ }
+]

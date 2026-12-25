@@ -24,6 +24,7 @@ namespace SignalLost
         {
             int extraLevels = Mathf.Max(0, GameStats.Antenna - Def.unlockAntenna);
             required = (int)(Def.Param("presses_base", 20) + Def.Param("presses_per_antenna", 5) * extraLevels);
+            required = Mathf.RoundToInt(required * (1f - 0.2f * Assist));
             presses = 0;
             UI.SetInstructions(Def.instructions);
             UI.CreateShieldButton(Press);

@@ -52,6 +52,17 @@ namespace SignalLost
         /// <summary>What this reply gives and costs, shown under the reply button.</summary>
         public string hint;
 
+        /// <summary>Skill check: requires {"skill_signal": 2} needs Signal level 2. Null when there is none.</summary>
+        public string SkillBranch
+        {
+            get
+            {
+                if (requires != null) foreach (string k in requires.Keys) if (k.StartsWith("skill_")) return k.Substring(6);
+                return null;
+            }
+        }
+        public int SkillLevel { get { string b = SkillBranch; return b == null ? 0 : requires["skill_" + b]; } }
+
         /// <summary>Extra replies that need the Open Channel node (or the First Contact memory).</summary>
         public bool NeedsOpenChannel
         {
@@ -65,7 +76,7 @@ namespace SignalLost
         public string buff;
         public double amount;
         public float seconds;
-        /// <summary>Instant effect: tomorrow (value = modifier key), data_days, drone_skin, golden_hour, ending.</summary>
+        /// <summary>Instant effect: tomorrow (value = modifier key), data_days, cores, drone_skin, golden_hour, ending.</summary>
         public string instant;
         public string value;
     }

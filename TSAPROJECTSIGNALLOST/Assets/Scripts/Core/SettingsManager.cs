@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SignalLost
 {
@@ -102,7 +103,20 @@ namespace SignalLost
             d.fullscreen = Screen.fullScreenMode != FullScreenMode.Windowed;
             d.resolutionWidth = Screen.width;
             d.resolutionHeight = Screen.height;
+            // Weak PCs and browsers start lower; PerfGuard can still lower it further.
+            d.quality = Mathf.Min(d.quality, HardwareQuality());
+            d.particleDensity = Mathf.Min(d.particleDensity, d.quality);
             return d;
+        }
+
+        /// <summary>Best quality to start on: 0 for very weak PCs, 1 for browsers, built-in (Intel) graphics and small PCs.</summary>
+        private static int HardwareQuality()
+        {
+            const int Intel = 0x8086, MicrosoftSoftware = 0x1414;
+            int gpu = SystemInfo.graphicsDeviceVendorID, cores = SystemInfo.processorCount;
+            bool web = Application.platform == RuntimePlatform.WebGLPlayer; // browsers hide the real hardware
+            if (!web && (gpu == MicrosoftSoftware || cores <= 2 || SystemInfo.systemMemorySize <= 4200)) return 0;
+            return web || gpu == Intel || cores <= 4 || SystemInfo.graphicsMemorySize <= 2100 ? 1 : 2;
         }
 
         private static void Sanitize(SettingsData d)
@@ -119,6 +133,7 @@ namespace SignalLost
             d.uiScale = Mathf.Clamp(d.uiScale <= 0f ? 1f : d.uiScale, min, max);
             if (d.notation != "scientific") d.notation = "suffix";
             if (d.vacuumMode != "toggle") d.vacuumMode = "hold";
+            if (d.controls != "laptop") d.controls = "mouse";
             if (d.resolutionWidth <= 0 || d.resolutionHeight <= 0)
             {
                 d.resolutionWidth = Screen.width;
@@ -157,6 +172,7 @@ namespace SignalLost
                         s.vsync = d.vsync;
                         s.fpsCap = d.fpsCap;
                         s.quality = d.quality;
+                        s.autoQuality = true;
                         s.bloom = d.bloom;
                         s.particleDensity = d.particleDensity;
                         break;
@@ -164,6 +180,7 @@ namespace SignalLost
                         s.shake = d.shake;
                         s.notation = d.notation;
                         s.vacuumMode = d.vacuumMode;
+                        s.controls = d.controls;
                         s.mailSpeed = d.mailSpeed;
                         s.autoCollectOffline = d.autoCollectOffline;
                         s.tutorialHints = d.tutorialHints;
@@ -179,6 +196,11 @@ namespace SignalLost
         }
 
         // ---------------- apply ----------------
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void SLSetFullscreen(bool on);
+#endif
 
         public void ApplyAll()
         {
@@ -203,6 +225,15 @@ namespace SignalLost
             Application.targetFrameRate = s.vsync ? -1 : s.fpsCap;
 
             FullScreenMode mode = s.fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
+            {
+                // The web page sizes the game. Browsers only allow fullscreen from a click, so never ask for it on load.
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if ((int)lastMode >= 0 && mode != lastMode) SLSetFullscreen(s.fullscreen); // Screen.fullScreen waits for a second click
+#endif
+                lastMode = mode;
+                return;
+            }
             if (!Application.isEditor && (mode != lastMode || s.resolutionWidth != lastWidth || s.resolutionHeight != lastHeight))
             {
                 bool first = (int)lastMode < 0;
@@ -232,10 +263,27 @@ namespace SignalLost
             {
                 Debug.LogWarning("[Settings] Save failed: " + e.Message);
             }
+            SaveManager.KeepFiles();
+        }
+
+        /// <summary>
+        /// Low and Medium cap how many lines the 3D view draws, so a sharp screen is not slower than a 768p one.
+        /// Menus and text always draw at full resolution. Builds only: in the Editor this would edit the asset on disk.
+        /// </summary>
+        private static void CapRenderScale()
+        {
+            if (Application.isEditor) return;
+            UniversalRenderPipelineAsset urp = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            int q = GameSettings.S.quality;
+            if (urp == null || q >= 2) return;
+            float h = Mathf.Max(1, Screen.height);
+            float scale = q == 0 ? Mathf.Clamp(576f / h, 0.4f, 0.75f) : Mathf.Clamp(864f / h, 0.5f, 1f);
+            if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
         }
 
         private void Update()
         {
+            CapRenderScale();
             if (!dirty) return;
             saveTimer -= Time.unscaledDeltaTime;
             if (saveTimer <= 0f) SaveNow();

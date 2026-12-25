@@ -13,11 +13,15 @@ namespace SignalLost
         public double dataValueScale = 1;
         public float autosaveSeconds = 30;
         public int endingAntennaLevel = 10;
+        /// <summary>Chance a popped Gold Static also drops a Signal Core.</summary>
+        public float goldenCoreChance = 0.2f;
         public Dictionary<string, double> statBase = new Dictionary<string, double>();
         public SpawnConfig spawn = new SpawnConfig();
         public List<BlobTypeDef> blobs = new List<BlobTypeDef>();
         public GoldenConfig golden = new GoldenConfig();
         public MegaConfig mega = new MegaConfig();
+        public BurstConfig burst = new BurstConfig();
+        public PrismConfig prism = new PrismConfig();
         public ComboConfig combo = new ComboConfig();
         public CompressorConfig compressor = new CompressorConfig();
         public SortConfig sort = new SortConfig();
@@ -59,7 +63,10 @@ namespace SignalLost
         public string color;
         public int stability = 1;
         public double value = 1;
-        public int unlockAntenna;
+        /// <summary>First day this color shows up.</summary>
+        public int unlockDay = 1;
+        /// <summary>Skill tree stat that opens this Static before its day.</summary>
+        public string unlockStat;
         public float weight = 1;
         public float speed = 0.5f;
         public float scale = 1;
@@ -88,8 +95,27 @@ namespace SignalLost
         public int splitCount = 4;
         public int stability = 15;
         public double value = 100;
-        public int unlockAntenna = 5;
         public float splitChildScale = 0.8f;
+    }
+
+    /// <summary>BURST Static: pops everything near it when it pops.</summary>
+    public class BurstConfig
+    {
+        public float chance = 0.08f;
+        public float radius = 2.6f;
+        public float scale = 1.25f;
+    }
+
+    /// <summary>The Prism: a visitor you crack by sorting the colors it shows. Pays Prism Cores, never Data.</summary>
+    public class PrismConfig
+    {
+        public float seconds = 35f;
+        public int layers = 3;
+        public int bitsPerLayer = 4;
+        /// <summary>One more layer for every this many Prism Cores ever earned, up to maxLayers.</summary>
+        public int coresPerLayer = 6;
+        public int maxLayers = 5;
+        public float scale = 2.1f;
     }
 
     public class ComboConfig
@@ -105,6 +131,10 @@ namespace SignalLost
     public class CompressorConfig
     {
         public float scalePerLevel = 0.03f;
+        public float pressurePerBit = 0.02f;
+        /// <summary>Spectrum bonus: a crunch with 2 different colors inside, and with all 3.</summary>
+        public float spectrumTwo = 0.25f;
+        public float spectrumThree = 0.5f;
         public float glowPerLevel = 0.12f;
         public float feedRadius = 1.3f;
         public int crunchCoins = 44;
@@ -138,7 +168,6 @@ namespace SignalLost
         public float hoverHeight = 0.9f;
         public int max = 25;
         public float actRange = 1.1f;
-        public int trailFromLevel = 1;
     }
 
     public class ClickConfig
@@ -161,7 +190,10 @@ namespace SignalLost
         public float titleCardSeconds = 3f;
         public float spawnGrowthPerDay = 0.1f;
         public float capGrowthPerDay = 0.1f;
-        public int goldenFromAntenna = 3;
+        /// <summary>Gold Static is out from this day even if it was not picked on night 1.</summary>
+        public int goldenFromDay = 3;
+        /// <summary>From this Antenna on you have both Mega and Burst, whichever you picked first.</summary>
+        public int bothStaticAntenna = 6;
         /// <summary>Per-spawn Gold chance on a day a mail deal opened Gold before Antenna 3.</summary>
         public float questGoldenChance = 0.12f;
         public float luckyShiftChance = 0.25f;
@@ -188,7 +220,6 @@ namespace SignalLost
 
     public class TreeConfig
     {
-        public float columnSpacing = 380f;
         public float rowSpacing = 112f;
         public float nodeSize = 70f;
         public float laneSpacing = 95f;
@@ -201,6 +232,7 @@ namespace SignalLost
         public float firstDelay = 45;
         public float warningSeconds = 1.4f;
         public float stampSeconds = 1.3f;
+        public int maxPerShift = 3;
     }
 
     public class MailTimingConfig

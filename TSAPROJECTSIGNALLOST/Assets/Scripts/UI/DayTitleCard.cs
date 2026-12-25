@@ -41,7 +41,7 @@ namespace SignalLost
             catcher.transition = Selectable.Transition.None;
             catcher.onClick.AddListener(() => skip = true);
 
-            Image b = UIFactory.Image(root, "Band", UISprites.Square, new Color(0.02f, 0.04f, 0.1f, 1f), false);
+            Image b = UIFactory.Image(root, "Band", UISprites.Square, Palette.Panel, false);
             band = b.rectTransform;
             UIFactory.Place(band, UIFactory.Center, UIFactory.Center, new Vector2(0f, 40f), new Vector2(4000f, 330f));
             Image top = UIFactory.Image(band, "Top", UISprites.Square, Palette.Cyan, false);
@@ -49,10 +49,10 @@ namespace SignalLost
             Image bottom = UIFactory.Image(band, "Bottom", UISprites.Square, Palette.Cyan, false);
             UIFactory.Place(bottom.rectTransform, UIFactory.BottomCenter, UIFactory.BottomCenter, Vector2.zero, new Vector2(4000f, 4f));
 
-            dayText = UIFactory.GlowText(band, "Day", "DAY 1", 150f, Color.white);
+            dayText = UIFactory.Heading(band, "Day", "DAY 1", 150f, Color.white);
             UIFactory.Place(dayText.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 70f), new Vector2(1400f, 170f));
             dayText.characterSpacing = 12f;
-            subText = UIFactory.Text(band, "Sub", "", 40f, Palette.Cyan);
+            subText = UIFactory.Text(band, "Sub", "", 40f, Palette.Accent);
             UIFactory.Place(subText.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -36f), new Vector2(1400f, 56f));
             lineText = UIFactory.Text(band, "Line", "", 32f, Palette.TextSoft);
             UIFactory.Place(lineText.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -104f), new Vector2(1500f, 50f));

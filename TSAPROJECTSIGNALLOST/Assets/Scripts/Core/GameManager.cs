@@ -69,6 +69,7 @@ namespace SignalLost
             PlaneY = 1.5f;
             PlayPlane = new Plane(Vector3.up, new Vector3(0f, PlaneY, 0f));
             if (assets == null) assets = Resources.Load<GameAssets>("GameAssets");
+            if (GetComponent<PrismDirector>() == null) gameObject.AddComponent<PrismDirector>();
         }
 
         private IEnumerator Start()
@@ -251,6 +252,72 @@ namespace SignalLost
             SaveManager.I.RequestSave();
         }
 
+        /// <summary>Signal Cores: the rare run currency for the big upgrades. Kept in the run flags, so
+        /// they save with the run and reset on Rebroadcast.</summary>
+        public int Cores { get { return (int)Flag("cores"); } }
+
+        public void AddCores(int amount)
+        {
+            SetFlag("cores", System.Math.Max(0, Cores + amount));
+            AddFlag("cores_earned", System.Math.Max(0, amount));
+            EventBus.RaiseDataSpent();
+            SaveManager.I.RequestSave();
+        }
+
+        /// <summary>Prism Cores: cracked out of Prisms, spent on fusing A-or-B upgrades. Never reset.</summary>
+        public int PrismCores { get; private set; }
+        public int PrismCoresEarned { get; private set; }
+
+        public void AddPrismCores(int amount)
+        {
+            PrismCores = Mathf.Max(0, PrismCores + amount);
+            PrismCoresEarned += Mathf.Max(0, amount);
+            EventBus.RaiseDataSpent();
+            SaveManager.I.RequestSave();
+        }
+
+        /// <summary>Tests: takes back every Prism Core, as if none was ever found.</summary>
+        public void DebugClearPrism() { PrismCores = PrismCoresEarned = 0; }
+
+        // ---------------- start-of-day snapshot ----------------
+
+        private double startData, startLifetime;
+        private int startPrism, startPrismEarned;
+        private Dictionary<string, double> startFlags;
+
+        /// <summary>Remembers the wallet when a shift starts. Leaving mid-shift goes back to it, so no day ever pays twice.</summary>
+        public void MarkDayStart()
+        {
+            startData = Data;
+            startLifetime = LifetimeData;
+            startPrism = PrismCores;
+            startPrismEarned = PrismCoresEarned;
+            startFlags = new Dictionary<string, double>(flags);
+        }
+
+        /// <summary>Writes the start-of-day wallet into a save made mid-shift.</summary>
+        public void WriteDayStart(SaveData s)
+        {
+            if (startFlags == null) return;
+            s.data = startData;
+            s.lifetimeData = startLifetime;
+            s.prismCores = startPrism;
+            s.prismCoresEarned = startPrismEarned;
+            s.flags = new Dictionary<string, double>(startFlags);
+        }
+
+        public void RewindToDayStart()
+        {
+            if (startFlags == null) return;
+            Data = startData;
+            LifetimeData = startLifetime;
+            PrismCores = startPrism;
+            PrismCoresEarned = startPrismEarned;
+            flags = new Dictionary<string, double>(startFlags);
+            PendingVisual = 0d;
+            EventBus.RaiseDataSpent();
+        }
+
         public bool HasSeenEnding(string id)
         {
             return endingsSeen.Contains(id);
@@ -358,6 +425,7 @@ namespace SignalLost
             }
             LastEchoAward = award;
             Echoes += award;
+            DayLog.NoteLast("Ending found", award);
             SaveManager.I.RequestSave();
             EndingDef def = null;
             foreach (EndingDef e in Balance.I.Mail.endings) if (e.id == EndingId) def = e;
@@ -383,6 +451,7 @@ namespace SignalLost
             s.rebroadcasts = Rebroadcasts + 1;
             s.data = 0d;
             s.upgrades = new Dictionary<string, int>();
+            s.picks = new Dictionary<string, int>();
             s.tonight = new List<string>();
             s.trust = new Dictionary<string, int>();
             s.mail = new MailSave();
@@ -418,6 +487,9 @@ namespace SignalLost
             Tracking = s.statsTracking ?? new StatsTracking();
             Echoes = s.echoes;
             Rebroadcasts = s.rebroadcasts;
+            PrismCores = s.prismCores;
+            PrismCoresEarned = Math.Max(s.prismCores, s.prismCoresEarned);
+            DayLog.Records = s.history;
             DroneSkin = string.IsNullOrEmpty(s.droneSkin) ? "default" : s.droneSkin;
             EndingId = s.endingId;
             flags = s.flags ?? new Dictionary<string, double>();
@@ -431,6 +503,9 @@ namespace SignalLost
             s.statsTracking = Tracking;
             s.echoes = Echoes;
             s.rebroadcasts = Rebroadcasts;
+            s.prismCores = PrismCores;
+            s.prismCoresEarned = PrismCoresEarned;
+            s.history = DayLog.Records;
             s.droneSkin = DroneSkin;
             s.endingId = EndingId;
             s.flags = new Dictionary<string, double>(flags);

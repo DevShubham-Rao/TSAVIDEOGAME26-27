@@ -3,28 +3,28 @@
     {
       "id": "hale",
       "name": "Commander Hale",
-      "title": "Home Base Operations. Gruff, busy, hates jokes.",
+      "title": "Mission Control",
       "portrait": "hale",
       "color": "#7FA8FF"
     },
     {
       "id": "iva",
       "name": "Dr. Iva Sol",
-      "title": "Home Base Science. Curious, warm, nerdy.",
+      "title": "Earth Science",
       "portrait": "iva",
       "color": "#3BF0FF"
     },
     {
       "id": "static",
       "name": "???",
-      "title": "Unknown sender. Speaks in colors and shapes.",
+      "title": "Unknown sender",
       "portrait": "static",
       "color": "#FF4BE1"
     },
     {
       "id": "supply_bot",
       "name": "Supply Bot",
-      "title": "Automated logistics unit. Very polite.",
+      "title": "Supplies",
       "portrait": "supply_bot",
       "color": "#7CFF3B"
     }
@@ -38,11 +38,11 @@
       },
       "from": "hale",
       "subject": "Orders",
-      "body": "Technician. Omega is the last relay on the Chain: everything Home Base sends the survey ships passes through you. The burst jammed your receiver. Crunch the Static into clean packets and I can keep the signal moving.",
+      "body": "The burst buried our dish in Static. Crunch it into Data. Keep us talking.",
       "replies": [
         {
-          "text": "On it, Commander.",
-          "hint": "+20% Data tomorrow. Hale expects more every day.",
+          "text": "On it.",
+          "hint": "+20% Data tomorrow",
           "effects": [
             {
               "instant": "tomorrow",
@@ -53,11 +53,11 @@
           "trust": {
             "hale": 1
           },
-          "followup": "Good. Less talk, more sweeping."
+          "followup": "Good."
         },
         {
-          "text": "Where did the burst come from?",
-          "hint": "Dr. Sol gets copied in. Tomorrow: {goldx2}. Shift 10 s shorter.",
+          "text": "What caused the burst?",
+          "hint": "Tomorrow: {goldx2}, -10 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -73,7 +73,7 @@
           "trust": {
             "iva": 1
           },
-          "followup": "Not your concern. ...I'm copying the science team. Happy?"
+          "followup": "Not your concern."
         }
       ]
     },
@@ -84,12 +84,12 @@
         "level": 2
       },
       "from": "iva",
-      "subject": "Your Static has a rhythm",
-      "body": "Hi! Dr. Iva Sol, Home Base Science. Quick explainer: Static is signal the burst scrambled, and bits are the clean data hiding inside it. But yesterday's bits repeat in patterns. That is not noise. Can you sort slower tomorrow?",
+      "subject": "A rhythm",
+      "body": "I'm Dr. Sol. Your bits repeat in patterns. That isn't noise! Sort slower tomorrow?",
       "replies": [
         {
-          "text": "Sure, I'll take it slow.",
-          "hint": "Shift 15 s shorter tomorrow. Sol sends you her Data bonus: +40% Data tomorrow.",
+          "text": "Sure, I'll slow down.",
+          "hint": "Tomorrow: +40% Data, -15 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -105,11 +105,11 @@
           "trust": {
             "iva": 1
           },
-          "followup": "Thank you! I owe you one. Two, actually."
+          "followup": "Thank you! I owe you."
         },
         {
-          "text": "Hale wants speed. Sorry.",
-          "hint": "+25% more Static tomorrow. Sol goes quiet for a while.",
+          "text": "Sorry, Hale wants speed.",
+          "hint": "+25% Static tomorrow",
           "effects": [
             {
               "instant": "tomorrow",
@@ -121,7 +121,29 @@
             "hale": 1,
             "iva": -1
           },
-          "followup": "Oh. Okay. Hale says a lot of things."
+          "followup": "Oh. Okay."
+        },
+        {
+          "text": "I already mapped the patterns.",
+          "requires": {
+            "skill_sweep": 1
+          },
+          "hint": "+1 Core. +20% Data tomorrow",
+          "effects": [
+            {
+              "instant": "cores",
+              "amount": 1
+            },
+            {
+              "instant": "tomorrow",
+              "value": "data_mult",
+              "amount": 0.2
+            }
+          ],
+          "trust": {
+            "iva": 2
+          },
+          "followup": "You WHAT? Amazing!"
         }
       ]
     },
@@ -129,15 +151,15 @@
       "id": "story_03",
       "trigger": {
         "type": "day",
-        "level": 3
+        "level": 4
       },
       "from": "hale",
-      "subject": "Budget review",
-      "body": "Numbers are low. I can cut you a bonus now, or send a crew to tune your station. Not both. Pick.",
+      "subject": "Budget",
+      "body": "Bonus now, or a repair crew tomorrow. Pick one.",
       "replies": [
         {
-          "text": "The bonus, sir.",
-          "hint": "Get 50% of today's earnings right now. Tomorrow 15% less Data while the crew is away.",
+          "text": "The bonus.",
+          "hint": "+50% of today's Data. Tomorrow -15%",
           "effects": [
             {
               "instant": "data_days",
@@ -155,8 +177,8 @@
           "followup": "Spend it well."
         },
         {
-          "text": "Send the crew.",
-          "hint": "Tomorrow: +35% Data and 20 s longer shift. No bonus today.",
+          "text": "The crew.",
+          "hint": "Tomorrow: +35% Data, +20 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -172,11 +194,11 @@
           "trust": {
             "hale": 1
           },
-          "followup": "They'll be there at dawn. Don't touch anything."
+          "followup": "They arrive at dawn."
         },
         {
-          "text": "Can the crew bring Dr. Sol?",
-          "hint": "Tomorrow: {goldx3}, but 20% less Data.",
+          "text": "Send Dr. Sol.",
+          "hint": "Tomorrow: {goldx3}, -20% Data",
           "effects": [
             {
               "instant": "tomorrow",
@@ -193,7 +215,29 @@
             "iva": 2,
             "hale": -1
           },
-          "followup": "Absolutely not. ...Fine. She paid for her own seat."
+          "followup": "...Fine."
+        },
+        {
+          "text": "I fixed it myself. Pay both.",
+          "requires": {
+            "skill_station": 2
+          },
+          "hint": "+50% of today's Data. Tomorrow +35%",
+          "effects": [
+            {
+              "instant": "data_days",
+              "amount": 0.5
+            },
+            {
+              "instant": "tomorrow",
+              "value": "data_mult",
+              "amount": 0.35
+            }
+          ],
+          "trust": {
+            "hale": 2
+          },
+          "followup": "Don't tell the others."
         }
       ]
     },
@@ -201,7 +245,7 @@
       "id": "story_04",
       "trigger": {
         "type": "day",
-        "level": 4
+        "level": 3
       },
       "from": "static",
       "subject": "▲●▲",
@@ -211,11 +255,10 @@
         {
           "text": "▲●▲",
           "symbols": true,
-          "hint": "Answer it. Tomorrow is calm: no events, 25% more Static.",
+          "hint": "+1 Core. +25% Static tomorrow",
           "effects": [
             {
-              "instant": "tomorrow",
-              "value": "no_events",
+              "instant": "cores",
               "amount": 1
             },
             {
@@ -231,7 +274,7 @@
         },
         {
           "text": "Delete",
-          "hint": "Report it as noise: +30% Data tomorrow. The Static notices.",
+          "hint": "+30% Data tomorrow",
           "effects": [
             {
               "instant": "tomorrow",
@@ -246,7 +289,7 @@
         },
         {
           "text": "Forward to Dr. Sol",
-          "hint": "Sol studies it. Tomorrow's shift is 15 s shorter while she borrows your dish.",
+          "hint": "Tomorrow: longer combos, -15 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -263,6 +306,24 @@
             "iva": 1
           },
           "followup": "▲ ?"
+        },
+        {
+          "text": "Finish the pattern.",
+          "requires": {
+            "skill_signal": 2
+          },
+          "hint": "+2 Cores",
+          "effects": [
+            {
+              "instant": "cores",
+              "amount": 2
+            }
+          ],
+          "trust": {
+            "static": 2,
+            "iva": 1
+          },
+          "followup": "▲●▲●▲"
         }
       ]
     },
@@ -274,11 +335,11 @@
       },
       "from": "iva",
       "subject": "It's a language!",
-      "body": "Every crunch saves a piece of a message. It's compressed, like a zip file. And the Static isn't hurt by popping: it rebuilds inside your Compressor. It keeps coming back because it wants to be heard.",
+      "body": "Crunches save pieces of a message. Popping doesn't hurt it. It wants us to listen.",
       "replies": [
         {
-          "text": "Then I'll record everything.",
-          "hint": "Tomorrow: crunches pay 30% less (Sol keeps the samples), but {goldx2}.",
+          "text": "Record everything.",
+          "hint": "Tomorrow: {goldx2}, -30% Data",
           "effects": [
             {
               "instant": "tomorrow",
@@ -294,18 +355,17 @@
           "trust": {
             "iva": 2
           },
-          "followup": "Recording! Oh, this is the best day."
+          "followup": "Best day ever!"
         },
         {
-          "text": "I think it is saying hello.",
+          "text": "It's saying hello.",
           "requires": {
             "open_channel": 1
           },
-          "hint": "Talk back. Tomorrow: no events, and Static drop more bits in a long combo window.",
+          "hint": "+1 Core. Longer combos tomorrow",
           "effects": [
             {
-              "instant": "tomorrow",
-              "value": "no_events",
+              "instant": "cores",
               "amount": 1
             },
             {
@@ -318,11 +378,11 @@
             "iva": 1,
             "static": 2
           },
-          "followup": "Hello back, little blobs. Hello!"
+          "followup": "Hello, little blobs!"
         },
         {
           "text": "Not my job.",
-          "hint": "Get 40% of today's earnings now. Sol stops sending research.",
+          "hint": "+40% of today's Data now",
           "effects": [
             {
               "instant": "data_days",
@@ -333,7 +393,7 @@
             "hale": 1,
             "iva": -1
           },
-          "followup": "...Okay. I'll do it myself, then."
+          "followup": "...Okay."
         }
       ]
     },
@@ -345,11 +405,11 @@
       },
       "from": "hale",
       "subject": "Direct order",
-      "body": "Dr. Sol has been feeding you theories. Block her channel. That's an order.",
+      "body": "Dr. Sol is feeding you theories. Block her. That's an order.",
       "replies": [
         {
-          "text": "Understood. Blocking her.",
-          "hint": "Hale approves a bigger budget: +40% Data tomorrow. Sol goes silent for good.",
+          "text": "Blocking her.",
+          "hint": "+40% Data tomorrow",
           "effects": [
             {
               "instant": "tomorrow",
@@ -364,8 +424,8 @@
           "followup": "Good."
         },
         {
-          "text": "She's onto something. Hear her out.",
-          "hint": "Sol shares a decoder: {goldx2} tomorrow. Hale cuts tomorrow's shift by 20 s.",
+          "text": "No. Hear her out.",
+          "hint": "Tomorrow: {goldx2}, -20 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -382,7 +442,7 @@
             "iva": 2,
             "hale": -1
           },
-          "followup": "Noted. Disapprovingly."
+          "followup": "Noted."
         },
         {
           "text": "▲●▲",
@@ -390,12 +450,11 @@
           "requires": {
             "open_channel": 1
           },
-          "hint": "Ask the Static instead. Tomorrow: no events, 25% more Static. Both humans grow suspicious.",
+          "hint": "+2 Cores. +25% Static tomorrow",
           "effects": [
             {
-              "instant": "tomorrow",
-              "value": "no_events",
-              "amount": 1
+              "instant": "cores",
+              "amount": 2
             },
             {
               "instant": "tomorrow",
@@ -408,7 +467,7 @@
             "hale": -1,
             "iva": -1
           },
-          "followup": "...Who are you talking to, technician?"
+          "followup": "Who are you talking to?"
         }
       ]
     },
@@ -416,7 +475,7 @@
       "id": "story_07",
       "trigger": {
         "type": "day",
-        "level": 8
+        "level": 7
       },
       "from": "static",
       "subject": "●▲●",
@@ -426,7 +485,7 @@
         {
           "text": "★",
           "symbols": true,
-          "hint": "Say yes. Tomorrow: {goldx3}, 20 s shorter shift.",
+          "hint": "Yes. Tomorrow: {goldx3}, -20 s",
           "effects": [
             {
               "instant": "tomorrow",
@@ -447,7 +506,7 @@
         {
           "text": "▲▲▲",
           "symbols": true,
-          "hint": "Say wait. Tomorrow: +30% Data, but {nogold}.",
+          "hint": "Wait. Tomorrow: +30% Data, {nogold}",
           "effects": [
             {
               "instant": "tomorrow",
@@ -467,7 +526,7 @@
         },
         {
           "text": "Report to Hale",
-          "hint": "Hale lends you 3 drones tomorrow. The Static goes quiet.",
+          "hint": "+3 drones tomorrow",
           "effects": [
             {
               "buff": "extra_drones",
@@ -479,6 +538,23 @@
             "hale": 1,
             "static": -1
           }
+        },
+        {
+          "text": "Finish its sentence.",
+          "requires": {
+            "skill_signal": 5
+          },
+          "hint": "+3 Cores",
+          "effects": [
+            {
+              "instant": "cores",
+              "amount": 3
+            }
+          ],
+          "trust": {
+            "static": 2
+          },
+          "followup": "★★★"
         }
       ]
     },
@@ -486,15 +562,15 @@
       "id": "story_08",
       "trigger": {
         "type": "day",
-        "level": 10
+        "level": 8
       },
       "from": "iva",
-      "subject": "We need to decide",
-      "body": "Hale plans to wipe the channel for good when the signal hits 100%. If he does, the message is gone forever. I need to know where you stand.",
+      "subject": "Pick a side",
+      "body": "At 100%, Hale will erase the message forever. Where do you stand?",
       "replies": [
         {
-          "text": "I'll finish the job.",
-          "hint": "Side with Hale. +30% Data tomorrow.",
+          "text": "With Hale.",
+          "hint": "+30% Data tomorrow",
           "effects": [
             {
               "instant": "tomorrow",
@@ -505,11 +581,11 @@
           "trust": {
             "hale": 2
           },
-          "followup": "I understand. I don't like it, but I understand."
+          "followup": "I understand."
         },
         {
-          "text": "Let's translate it first.",
-          "hint": "Side with Sol. Tomorrow 20 s shorter while you help decode.",
+          "text": "With you. Translate it.",
+          "hint": "-20 s tomorrow. Sol trusts you.",
           "effects": [
             {
               "instant": "tomorrow",
@@ -520,27 +596,26 @@
           "trust": {
             "iva": 2
           },
-          "followup": "Thank you. Firing up the decoder."
+          "followup": "Thank you."
         },
         {
-          "text": "What if I let it speak for itself?",
-          "hint": "Side with the Static. Tomorrow: 25% more Static, no events.",
+          "text": "Let it speak.",
+          "hint": "+1 Core. +25% Static tomorrow",
           "effects": [
+            {
+              "instant": "cores",
+              "amount": 1
+            },
             {
               "instant": "tomorrow",
               "value": "spawn_mult",
               "amount": 0.25
-            },
-            {
-              "instant": "tomorrow",
-              "value": "no_events",
-              "amount": 1
             }
           ],
           "trust": {
             "static": 2
           },
-          "followup": "...Let it speak? Be careful out there."
+          "followup": "Be careful."
         }
       ]
     },
@@ -548,15 +623,30 @@
       "id": "story_09",
       "trigger": {
         "type": "day",
-        "level": 12
+        "level": 9
       },
       "from": "hale",
       "subject": "Final push",
-      "body": "Final push. Get me 100% and you're promoted. And technician: whatever Sol told you, it's interference. Nothing more.",
+      "body": "Reach 100% and you're promoted. Sol's message is just noise.",
       "replies": [
         {
           "text": "Yes, sir.",
-          "hint": "+50% Data tomorrow.",
+          "hint": "+30% Data tomorrow",
+          "effects": [
+            {
+              "instant": "tomorrow",
+              "value": "data_mult",
+              "amount": 0.3
+            }
+          ],
+          "trust": {
+            "hale": 1
+          },
+          "followup": "Good."
+        },
+        {
+          "text": "I want a raise.",
+          "hint": "+50% Data tomorrow. Hale is angry.",
           "effects": [
             {
               "instant": "tomorrow",
@@ -565,32 +655,16 @@
             }
           ],
           "trust": {
-            "hale": 1
-          },
-          "followup": "That's what I like to hear."
-        },
-        {
-          "text": "I want a raise, too.",
-          "hint": "+100% Data tomorrow. Hale will remember this.",
-          "effects": [
-            {
-              "instant": "tomorrow",
-              "value": "data_mult",
-              "amount": 1.0
-            }
-          ],
-          "trust": {
             "hale": -2
           },
-          "followup": "Fine. FINE. Just get it done."
+          "followup": "Fine. FINE."
         },
         {
-          "text": "Then why does it keep answering me?",
-          "hint": "Hale has no answer. Tomorrow: no events, {goldx2}.",
+          "text": "Then why does it answer me?",
+          "hint": "+1 Core. Tomorrow: {goldx2}",
           "effects": [
             {
-              "instant": "tomorrow",
-              "value": "no_events",
+              "instant": "cores",
               "amount": 1
             },
             {
@@ -604,7 +678,7 @@
             "static": 1,
             "hale": -1
           },
-          "followup": "...Get it done, technician."
+          "followup": "...Just finish."
         }
       ]
     },
@@ -616,10 +690,10 @@
       },
       "from": "static",
       "subject": "100%",
-      "body": "( Every piece of Static on screen freezes. One by one they drift into place, forming a single enormous shape. The signal is at 100%. Hale's wipe command is armed. Dr. Sol's decoder is open. Something is waiting for you. )",
+      "body": "The Static freezes into one huge shape. Hale can wipe it. Sol can decode it.",
       "replies": [
         {
-          "text": "...Listen.",
+          "text": "Listen.",
           "effects": [
             {
               "instant": "ending"
@@ -639,7 +713,7 @@
       "body": "Your drone is waving at the camera. Make it stop.",
       "replies": [
         {
-          "text": "It's morale, sir.",
+          "text": "It helps morale, sir.",
           "effects": [
             {
               "buff": "drone_speed",
@@ -647,7 +721,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Morale is not a line item."
+          "followup": "Denied.",
+          "hint": "+30% drone speed"
         },
         {
           "text": "Done.",
@@ -658,7 +733,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Good."
+          "followup": "Good.",
+          "hint": "+30% crunches"
         }
       ]
     },
@@ -676,12 +752,13 @@
           "text": "Weird!",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 2,
+              "buff": "golden_chance",
+              "amount": 0.02,
               "seconds": 120
             }
           ],
-          "followup": "SO weird. I love it."
+          "followup": "SO weird.",
+          "hint": "More Gold"
         },
         {
           "text": "Cool.",
@@ -692,7 +769,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Literally! Ha."
+          "followup": "Literally!",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -704,7 +782,7 @@
       },
       "from": "supply_bot",
       "subject": "Delivery: snacks",
-      "body": "Your space snacks have arrived. Please rate them 1 to 5.",
+      "body": "Your space snacks have arrived. Rate them 1 to 5.",
       "replies": [
         {
           "text": "5",
@@ -715,7 +793,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Thank you! Supply Bot is happy."
+          "followup": "Supply Bot is happy.",
+          "hint": "+25% Data"
         },
         {
           "text": "1",
@@ -726,7 +805,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Supply Bot is sad. Supply Bot will crunch harder."
+          "followup": "Supply Bot is sad.",
+          "hint": "+60% crunches"
         }
       ]
     },
@@ -738,10 +818,10 @@
       },
       "from": "hale",
       "subject": "Paperwork",
-      "body": "Form 27-B is overdue. Three lines. Numbers only.",
+      "body": "Form 27-B is overdue. Numbers only.",
       "replies": [
         {
-          "text": "Sent. 3 lines.",
+          "text": "Sent.",
           "effects": [
             {
               "buff": "all_data",
@@ -749,7 +829,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Efficient. Keep it up."
+          "followup": "Efficient.",
+          "hint": "+30% Data"
         },
         {
           "text": "What's a 27-B?",
@@ -760,7 +841,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Look it up."
+          "followup": "Look it up.",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -772,10 +854,10 @@
       },
       "from": "iva",
       "subject": "Question!",
-      "body": "Do the green ones hop because they're excited, or nervous?",
+      "body": "Do green ones hop because they are excited, or nervous?",
       "replies": [
         {
-          "text": "Excited. Definitely excited.",
+          "text": "Excited!",
           "effects": [
             {
               "buff": "combo_window",
@@ -783,10 +865,11 @@
               "seconds": 150
             }
           ],
-          "followup": "Same energy as me reading your reports."
+          "followup": "Same energy as me!",
+          "hint": "Longer combos"
         },
         {
-          "text": "No idea, honestly.",
+          "text": "No idea.",
           "effects": [
             {
               "instant": "tomorrow",
@@ -794,7 +877,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Honest! I respect that."
+          "followup": "Honest. I respect that.",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -806,7 +890,7 @@
       },
       "from": "supply_bot",
       "subject": "Maintenance",
-      "body": "Scheduled maintenance: would you like the Compressor polished or the vacuum tuned?",
+      "body": "Maintenance day. Polish the Compressor, or tune the vacuum?",
       "replies": [
         {
           "text": "Polish the Compressor.",
@@ -817,7 +901,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Polished to a mirror shine."
+          "followup": "Shiny.",
+          "hint": "+50% crunches"
         },
         {
           "text": "Tune the vacuum.",
@@ -828,7 +913,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Vacuum tuned. It purrs now."
+          "followup": "It purrs now.",
+          "hint": "+35% crunches"
         }
       ]
     },
@@ -840,10 +926,10 @@
       },
       "from": "hale",
       "subject": "Budget",
-      "body": "Accounting wants a projection. One number. Go.",
+      "body": "Accounting wants a forecast. One number. Go.",
       "replies": [
         {
-          "text": "Up 200% by Friday.",
+          "text": "Up 200%.",
           "effects": [
             {
               "buff": "all_data",
@@ -851,18 +937,20 @@
               "seconds": 120
             }
           ],
-          "followup": "I'll hold you to that."
+          "followup": "I'll hold you to that.",
+          "hint": "+40% Data"
         },
         {
-          "text": "Depends on the blobs, sir.",
+          "text": "Ask the blobs, sir.",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 2,
+              "buff": "golden_chance",
+              "amount": 0.02,
               "seconds": 120
             }
           ],
-          "followup": "Everything depends on the blobs."
+          "followup": "...",
+          "hint": "More Gold"
         }
       ]
     },
@@ -874,10 +962,10 @@
       },
       "from": "iva",
       "subject": "Look at this",
-      "body": "I put a recording of the Static through a speaker and my plant leaned toward it. Thoughts?",
+      "body": "I played Static to my plant. It leaned closer. Thoughts?",
       "replies": [
         {
-          "text": "What frequency were you playing?",
+          "text": "What frequency?",
           "effects": [
             {
               "buff": "sort_mult",
@@ -885,7 +973,8 @@
               "seconds": 150
             }
           ],
-          "followup": "88 Hz! You ask the BEST questions."
+          "followup": "88 Hz! Great question.",
+          "hint": "x1.5 crunches"
         },
         {
           "text": "Plants do that.",
@@ -896,7 +985,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Do they? DO they?"
+          "followup": "Do they?",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -908,7 +998,7 @@
       },
       "from": "supply_bot",
       "subject": "Package",
-      "body": "A package has arrived. It is humming. Shall I open it?",
+      "body": "A package arrived. It is humming. Open it?",
       "replies": [
         {
           "text": "Open it!",
@@ -918,7 +1008,8 @@
               "amount": 8
             }
           ],
-          "followup": "It was full of gold. Supply Bot is confused but pleased."
+          "followup": "It was full of gold.",
+          "hint": "Golden Hour"
         },
         {
           "text": "Leave it closed.",
@@ -929,7 +1020,8 @@
               "seconds": 180
             }
           ],
-          "followup": "It hums louder. Supply Bot will keep an eye on it."
+          "followup": "It hums louder.",
+          "hint": "More Gold"
         }
       ]
     },
@@ -941,7 +1033,7 @@
       },
       "from": "hale",
       "subject": "Inspection",
-      "body": "Inspection drone arrives tomorrow. Make the station look like a station.",
+      "body": "Inspection tomorrow. Make the station look like a station.",
       "replies": [
         {
           "text": "Already spotless.",
@@ -952,18 +1044,20 @@
               "seconds": 150
             }
           ],
-          "followup": "We'll see."
+          "followup": "We'll see.",
+          "hint": "+35% Data"
         },
         {
           "text": "Can the blobs stay?",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 3,
+              "buff": "golden_chance",
+              "amount": 0.03,
               "seconds": 120
             }
           ],
-          "followup": "No."
+          "followup": "No.",
+          "hint": "More Gold"
         }
       ]
     },
@@ -975,10 +1069,10 @@
       },
       "from": "iva",
       "subject": "Theory #14",
-      "body": "Theory: the gold ones are the Static's way of saying thank you. Have you noticed more since you started being nice?",
+      "body": "Theory: gold Static is a thank-you. Seeing more of it?",
       "replies": [
         {
-          "text": "Now that you say it... yes!",
+          "text": "Now that you say it, yes!",
           "effects": [
             {
               "buff": "golden_chance",
@@ -986,7 +1080,8 @@
               "seconds": 180
             }
           ],
-          "followup": "Science!!"
+          "followup": "Science!!",
+          "hint": "More Gold"
         },
         {
           "text": "I'm just clicking.",
@@ -997,7 +1092,8 @@
               "seconds": 120
             }
           ],
-          "followup": "That's what they all say."
+          "followup": "Sure you are.",
+          "hint": "+30% crunches"
         }
       ]
     },
@@ -1009,7 +1105,7 @@
       },
       "from": "supply_bot",
       "subject": "Survey",
-      "body": "Customer survey: How would you describe your drones? A) Friends B) Tools",
+      "body": "Survey: are your drones A) friends or B) tools?",
       "replies": [
         {
           "text": "A) Friends",
@@ -1020,7 +1116,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Your drones have been informed. They are thrilled."
+          "followup": "The drones are thrilled.",
+          "hint": "+40% drone speed"
         },
         {
           "text": "B) Tools",
@@ -1031,7 +1128,8 @@
               "seconds": 90
             }
           ],
-          "followup": "Two more tools dispatched. Temporarily."
+          "followup": "More tools sent.",
+          "hint": "+2 drones"
         }
       ]
     },
@@ -1043,7 +1141,7 @@
       },
       "from": "hale",
       "subject": "Coffee",
-      "body": "Shipment of coffee is delayed. Do not complain about it.",
+      "body": "Coffee is delayed. Do not complain.",
       "replies": [
         {
           "text": "Wasn't going to.",
@@ -1054,7 +1152,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Good."
+          "followup": "Good.",
+          "hint": "+40% Data"
         },
         {
           "text": "I'm complaining a little.",
@@ -1065,7 +1164,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Noted. Ignored."
+          "followup": "Ignored.",
+          "hint": "Longer combos"
         }
       ]
     },
@@ -1077,10 +1177,10 @@
       },
       "from": "iva",
       "subject": "Can you try something?",
-      "body": "Next time you crunch a full Compressor, can you tell me if it sounds like a chord?",
+      "body": "Does a full crunch sound like a chord to you?",
       "replies": [
         {
-          "text": "It's a minor chord. Always.",
+          "text": "A minor chord. Always.",
           "effects": [
             {
               "buff": "crunch_payout",
@@ -1088,7 +1188,8 @@
               "seconds": 150
             }
           ],
-          "followup": "A MINOR CHORD. Writing that down."
+          "followup": "Writing that down!",
+          "hint": "+75% crunches"
         },
         {
           "text": "It sounds like a crunch.",
@@ -1099,7 +1200,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Fair. Very fair."
+          "followup": "Fair.",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -1111,18 +1213,19 @@
       },
       "from": "supply_bot",
       "subject": "Error",
-      "body": "ERROR: Supply Bot has delivered 400 rubber ducks instead of 4 replacement fuses. Keep them?",
+      "body": "ERROR: sent 400 rubber ducks instead of 4 fuses. Keep them?",
       "replies": [
         {
           "text": "Keep the ducks.",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 3,
+              "buff": "golden_chance",
+              "amount": 0.03,
               "seconds": 150
             }
           ],
-          "followup": "The ducks are watching the Static. It seems calmer."
+          "followup": "The ducks approve.",
+          "hint": "More Gold"
         },
         {
           "text": "Send them back.",
@@ -1133,7 +1236,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Fuses incoming. The ducks will be missed."
+          "followup": "Goodbye, ducks.",
+          "hint": "+30% Data"
         }
       ]
     },
@@ -1158,7 +1262,8 @@
               "seconds": 150
             }
           ],
-          "followup": "● ★"
+          "followup": "● ★",
+          "hint": "x1.6 crunches"
         },
         {
           "text": "▲",
@@ -1170,7 +1275,8 @@
               "seconds": 150
             }
           ],
-          "followup": "▲ ▲ ?"
+          "followup": "▲ ▲ ?",
+          "hint": "More Gold"
         }
       ]
     },
@@ -1182,10 +1288,10 @@
       },
       "from": "hale",
       "subject": "Competitor",
-      "body": "Relay Station Theta is beating your numbers. Fix that.",
+      "body": "Mars is beating your numbers. Fix that.",
       "replies": [
         {
-          "text": "Theta is going down.",
+          "text": "Mars is going down.",
           "effects": [
             {
               "buff": "all_data",
@@ -1193,18 +1299,20 @@
               "seconds": 150
             }
           ],
-          "followup": "That's the spirit. Quietly."
+          "followup": "That's the spirit.",
+          "hint": "+50% Data"
         },
         {
-          "text": "Good for Theta.",
+          "text": "Good for Mars.",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 2,
+              "buff": "golden_chance",
+              "amount": 0.02,
               "seconds": 150
             }
           ],
-          "followup": "No. Not good for Theta."
+          "followup": "No.",
+          "hint": "More Gold"
         }
       ]
     },
@@ -1216,10 +1324,10 @@
       },
       "from": "iva",
       "subject": "Late night",
-      "body": "Can't sleep. Listening to your Static feed. Is it weird that it's soothing?",
+      "body": "Can't sleep. Your Static feed is soothing. Is that weird?",
       "replies": [
         {
-          "text": "Not weird. It hums like a lullaby.",
+          "text": "It hums like a lullaby.",
           "effects": [
             {
               "buff": "combo_window",
@@ -1227,7 +1335,8 @@
               "seconds": 180
             }
           ],
-          "followup": "A lullaby. Yes. Goodnight, technician."
+          "followup": "Goodnight, technician.",
+          "hint": "Longer combos"
         },
         {
           "text": "A little weird.",
@@ -1238,7 +1347,8 @@
               "amount": 0.15
             }
           ],
-          "followup": "Ha! Probably."
+          "followup": "Ha!",
+          "hint": "+15% Data tomorrow"
         }
       ]
     },
@@ -1250,10 +1360,10 @@
       },
       "from": "supply_bot",
       "subject": "Upgrade offer",
-      "body": "Supply Bot can overclock your drones for 3 minutes. Warranty void. Proceed?",
+      "body": "Overclock your drones? Warranty void.",
       "replies": [
         {
-          "text": "Proceed.",
+          "text": "Do it.",
           "effects": [
             {
               "buff": "drone_speed",
@@ -1261,7 +1371,8 @@
               "seconds": 180
             }
           ],
-          "followup": "Overclocked. Supply Bot did not see anything."
+          "followup": "Supply Bot saw nothing.",
+          "hint": "+60% drone speed"
         },
         {
           "text": "Keep the warranty.",
@@ -1272,7 +1383,8 @@
               "seconds": 120
             }
           ],
-          "followup": "Loaner drones dispatched instead."
+          "followup": "Extra drones sent.",
+          "hint": "+2 drones"
         }
       ]
     },
@@ -1296,7 +1408,8 @@
               "amount": 10
             }
           ],
-          "followup": "★ ★ ★ ★"
+          "followup": "★ ★ ★ ★",
+          "hint": "Golden Hour"
         },
         {
           "text": "●",
@@ -1308,7 +1421,8 @@
               "seconds": 120
             }
           ],
-          "followup": "● ?"
+          "followup": "● ?",
+          "hint": "+50% Data"
         }
       ]
     },
@@ -1320,10 +1434,10 @@
       },
       "from": "hale",
       "subject": "Rumor",
-      "body": "Heard you named one of the blobs. Tell me that's not true.",
+      "body": "Heard you named a blob. Tell me that is false.",
       "replies": [
         {
-          "text": "That is not true, sir.",
+          "text": "It is false, sir.",
           "effects": [
             {
               "buff": "all_data",
@@ -1331,18 +1445,20 @@
               "seconds": 150
             }
           ],
-          "followup": "Good."
+          "followup": "Good.",
+          "hint": "+60% Data"
         },
         {
           "text": "His name is Gary.",
           "effects": [
             {
-              "buff": "luck",
-              "amount": 4,
+              "buff": "golden_chance",
+              "amount": 0.04,
               "seconds": 150
             }
           ],
-          "followup": "...Of course it is."
+          "followup": "...Of course.",
+          "hint": "More Gold"
         }
       ]
     },
@@ -1354,10 +1470,10 @@
       },
       "from": "iva",
       "subject": "Vocabulary",
-      "body": "I think triangle means 'here' and circle means 'us'. So what does the star mean?",
+      "body": "Triangle means HERE. Circle means US. What is the star?",
       "replies": [
         {
-          "text": "Maybe it means 'home'?",
+          "text": "Home?",
           "effects": [
             {
               "buff": "sort_mult",
@@ -1365,7 +1481,8 @@
               "seconds": 180
             }
           ],
-          "followup": "Home. Oh. Oh, that's beautiful."
+          "followup": "Oh. That's beautiful.",
+          "hint": "x2 crunches"
         },
         {
           "text": "Gold?",
@@ -1376,7 +1493,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Ha! Maybe that too."
+          "followup": "Ha! Maybe.",
+          "hint": "More Gold"
         }
       ]
     },
@@ -1388,10 +1506,10 @@
       },
       "from": "supply_bot",
       "subject": "Farewell?",
-      "body": "Rumor says the signal will be 100% soon. Will Supply Bot still be needed?",
+      "body": "The signal is almost done. Will you still need Supply Bot?",
       "replies": [
         {
-          "text": "Always, Supply Bot.",
+          "text": "Always.",
           "effects": [
             {
               "buff": "all_data",
@@ -1399,7 +1517,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Supply Bot is very happy. Supply Bot is crying oil."
+          "followup": "Supply Bot is crying oil.",
+          "hint": "+75% Data"
         },
         {
           "text": "Probably not.",
@@ -1410,7 +1529,8 @@
               "seconds": 150
             }
           ],
-          "followup": "Supply Bot understands. Supply Bot will crunch with honor."
+          "followup": "Supply Bot understands.",
+          "hint": "+100% crunches"
         }
       ]
     }
@@ -1422,10 +1542,10 @@
       "trust": "hale",
       "tint": "#7FA8FF",
       "cards": [
-        "You run the final sweep. The Static thins, flickers... and is gone.",
-        "The channel is clean. Silent. Not a single blob drifts past the window.",
-        "COMMANDER HALE: \"Good work. Promotion approved.\"",
-        "Relay Station Omega hums alone at the edge of known space. It is very, very quiet."
+        "One last sweep. The Static flickers and is gone.",
+        "The channel is clean. And silent.",
+        "COMMANDER HALE: \"Good work. You're promoted.\"",
+        "Earth hears you perfectly. It is very, very quiet out here."
       ]
     },
     {
@@ -1434,11 +1554,11 @@
       "trust": "iva",
       "tint": "#3BF0FF",
       "cards": [
-        "Dr. Sol runs every pattern you recorded through her decoder.",
-        "The blobs stop drifting. They pulse, all at once, in rhythm.",
-        "The message resolves on every screen at Home Base:",
+        "Dr. Sol runs your patterns through her decoder.",
+        "The blobs stop. They pulse together.",
+        "Every screen on Earth shows one message:",
         "\"WE ARE LOST TOO.\"",
-        "Humanity makes first contact. The sky over Omega fills with fireworks of every blob color."
+        "Humanity is not alone. The sky fills with color."
       ]
     },
     {
@@ -1447,9 +1567,9 @@
       "trust": "static",
       "tint": "#FF4BE1",
       "cards": [
-        "You stop sweeping. You just... listen.",
-        "The blobs swarm the station, warm and humming, and lift it gently off the moon.",
-        "Relay Station Omega drifts into a glowing nebula. You are part of the signal now.",
+        "You stop sweeping. You listen.",
+        "The blobs lift the station gently off the moon.",
+        "You drift into a glowing nebula. You are the signal now.",
         "★★★"
       ]
     }
@@ -1458,22 +1578,22 @@
     {
       "day": 1,
       "from": "hale",
-      "text": "HALE: Pop it. Sweep it. Sort it. Crunch it. Go."
+      "text": "HALE: Pop. Sweep. Sort. Crunch. Go."
     },
     {
       "day": 2,
       "from": "hale",
-      "text": "HALE: Yesterday was a warm-up. Today counts."
+      "text": "HALE: Yesterday was a warm-up."
     },
     {
       "day": 3,
       "from": "iva",
-      "text": "SOL: Keep an eye on the patterns. They're changing."
+      "text": "SOL: Watch the patterns. They are changing."
     },
     {
       "day": 4,
       "from": "hale",
-      "text": "HALE: Something pinged the dish overnight. Ignore it."
+      "text": "HALE: Something pinged the dish. Ignore it."
     },
     {
       "day": 5,
@@ -1483,12 +1603,12 @@
     {
       "day": 6,
       "from": "iva",
-      "text": "SOL: Every crunch is a sentence. Keep them coming."
+      "text": "SOL: Every crunch is a sentence."
     },
     {
       "day": 7,
       "from": "hale",
-      "text": "HALE: Halfway there. Do not get sentimental."
+      "text": "HALE: Halfway. Do not get sentimental."
     },
     {
       "day": 8,
@@ -1498,17 +1618,17 @@
     {
       "day": 9,
       "from": "iva",
-      "text": "SOL: The decoder caught a whole word last night."
+      "text": "SOL: We caught a whole word last night."
     },
     {
       "day": 10,
       "from": "hale",
-      "text": "HALE: Signal is climbing. Good. Keep it that way."
+      "text": "HALE: Signal is climbing. Good."
     },
     {
       "day": 11,
       "from": "iva",
-      "text": "SOL: I don't think it's a warning. I think it's a greeting."
+      "text": "SOL: It is not a warning. It is a greeting."
     },
     {
       "day": 12,
@@ -1518,12 +1638,12 @@
     {
       "day": 13,
       "from": "hale",
-      "text": "HALE: The wipe is ready. Finish the climb."
+      "text": "HALE: The wipe is ready. Finish it."
     },
     {
       "day": 14,
       "from": "iva",
-      "text": "SOL: Whatever you choose, I'm glad it was you out there."
+      "text": "SOL: I am glad it was you out there."
     },
     {
       "day": 15,

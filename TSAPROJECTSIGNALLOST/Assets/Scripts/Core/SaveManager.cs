@@ -10,7 +10,7 @@ namespace SignalLost
     /// </summary>
     public class SaveManager : MonoBehaviour
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 7;
 
         public static SaveManager I { get; private set; }
 
@@ -41,40 +41,64 @@ namespace SignalLost
         {
             WasNewGame = true;
             Loaded = new SaveData();
-            try
+            // A damaged save falls back to the copy from the save before it.
+            foreach (string path in new[] { SavePath, BackupPath })
             {
-                string path = File.Exists(SavePath) ? SavePath : (File.Exists(BackupPath) ? BackupPath : null);
-                if (path != null)
+                try
                 {
+                    if (!File.Exists(path)) continue;
                     SaveData s = JsonUtil.Parse<SaveData>(File.ReadAllText(path));
-                    SaveData migrated = s != null ? Migrate(s) : null;
-                    if (migrated != null)
+                    if (s == null) continue;
+                    if (s.version < CurrentVersion)
                     {
-                        Loaded = migrated;
-                        WasNewGame = false;
+                        // Keep the original next to the save before anything overwrites it.
+                        string keep = SavePath.Replace("save.json", "save.v" + s.version + ".json");
+                        if (!File.Exists(keep)) File.Copy(path, keep);
                     }
+                    Loaded = Migrate(s);
+                    WasNewGame = false;
+                    return Loaded;
                 }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Save] Could not read save, starting fresh: " + e.Message);
-                Loaded = new SaveData();
-                WasNewGame = true;
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[Save] Could not read " + Path.GetFileName(path) + ": " + e.Message);
+                }
             }
             return Loaded;
         }
 
         /// <summary>
-        /// Save layout v5 (v4 was the day-by-day rework; v5 renamed every tree node to a single-rank id). Older saves (v1 to v3) used upgrade cards, levels and a
-        /// separate skill tree that no longer exist, so they start over at Day 1 (settings live in
-        /// settings.json and are kept). Returns null when the save cannot be carried over.
+        /// Save layout v7 adds Prism Cores, fusions, the Day Log. A v6 run carries on where it
+        /// was. Older runs used upgrades that no longer exist, so they restart at Day 1 but keep Echoes, endings,
+        /// Rebroadcasts and Deep Signal upgrades.
         /// </summary>
-        private static SaveData Migrate(SaveData s)
+        public static SaveData Migrate(SaveData s)
         {
-            if (s.version < CurrentVersion)
+            if (s.version < 6)
             {
-                Debug.Log("[Save] Save from before the day-by-day update (v" + s.version + "): starting a fresh run.");
-                return null;
+                Debug.Log("[Save] v" + s.version + " save: new run, permanent progress kept.");
+                SaveData old = s;
+                s = new SaveData { echoes = old.echoes, rebroadcasts = old.rebroadcasts, endingsSeen = old.endingsSeen, deep = old.deep, tutorial = old.tutorial, settings = old.settings };
+                bool any = s.echoes > 0 || (s.deep != null && s.deep.Count > 0);
+                s.day = new DaySave { introSeen = true, phase = any ? "deep" : "shift" };
+            }
+            else if (s.version == 6)
+            {
+                // Tonight's purchases were made at the old prices: lock them, or Undo would refund the new ones.
+                if (s.tonight != null) s.tonight.Clear();
+                // Money moved at old prices tonight, so this one day cannot be logged correctly. The log starts tomorrow.
+                if (s.day != null && s.day.phase == "night") s.day.dayStartData = -1d;
+            }
+            s.version = CurrentVersion;
+            if (s.picks == null) s.picks = new System.Collections.Generic.Dictionary<string, int>();
+            if (s.fused == null) s.fused = new System.Collections.Generic.List<string>();
+            if (s.history == null) s.history = new System.Collections.Generic.List<DayRecord>();
+            s.history.RemoveAll(r => r == null);
+            foreach (DayRecord r in s.history)
+            {
+                if (r.bought == null) r.bought = new System.Collections.Generic.List<string>();
+                if (r.unlocks == null) r.unlocks = new System.Collections.Generic.List<string>();
+                if (r.milestones == null) r.milestones = new System.Collections.Generic.List<string>();
             }
             if (s.tutorial == null) s.tutorial = new TutorialSave();
             if (s.upgrades == null) s.upgrades = new System.Collections.Generic.Dictionary<string, int>();
@@ -84,6 +108,7 @@ namespace SignalLost
             if (s.day.modifiers == null) s.day.modifiers = new System.Collections.Generic.Dictionary<string, double>();
             if (s.day.storedBits == null) s.day.storedBits = new System.Collections.Generic.List<int>();
             if (s.day.lastReport == null) s.day.lastReport = new DayReport();
+            if (s.day.lastReport.unlocks == null) s.day.lastReport.unlocks = new System.Collections.Generic.List<string>();
             if (s.endingsSeen == null) s.endingsSeen = new System.Collections.Generic.List<string>();
             if (s.trust == null) s.trust = new System.Collections.Generic.Dictionary<string, int>();
             if (s.buffs == null) s.buffs = new System.Collections.Generic.List<BuffSave>();
@@ -119,6 +144,19 @@ namespace SignalLost
             saveQueued = true;
         }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void JS_FileSystem_Sync(); // built into Unity
+#endif
+
+        /// <summary>Browsers hold written files in memory only, and lose them on refresh, until told to store them.</summary>
+        public static void KeepFiles()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            JS_FileSystem_Sync();
+#endif
+        }
+
         public void SaveNow()
         {
             if (!Ready || suppressSaving) return;
@@ -151,6 +189,7 @@ namespace SignalLost
             {
                 Debug.LogWarning("[Save] Save failed: " + e.Message);
             }
+            KeepFiles();
         }
 
         /// <summary>Deletes every save file. The caller reloads the scene afterwards.</summary>
@@ -167,6 +206,7 @@ namespace SignalLost
             {
                 Debug.LogWarning("[Save] Could not delete save: " + e.Message);
             }
+            KeepFiles();
         }
 
         /// <summary>Writes an explicit SaveData (used by Rebroadcast), then blocks further saves until reload.</summary>
@@ -184,6 +224,7 @@ namespace SignalLost
             {
                 Debug.LogWarning("[Save] Rebroadcast save failed: " + e.Message);
             }
+            KeepFiles();
             suppressSaving = true;
         }
 
@@ -204,6 +245,14 @@ namespace SignalLost
         {
             if (paused) SaveNow();
         }
+
+#if UNITY_WEBGL
+        // A closed browser tab never sends OnApplicationQuit, so save whenever the player looks away.
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SaveNow();
+        }
+#endif
 
         private void OnApplicationQuit()
         {

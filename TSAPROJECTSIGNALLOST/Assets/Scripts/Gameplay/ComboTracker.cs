@@ -4,7 +4,7 @@ namespace SignalLost
 {
     /// <summary>
     /// Every correct sort or pop within the combo window adds +1. Multiplier = 1 + combo x 0.05, capped at
-    /// GameStats.ComboCap (x2.5 base, raised by the Max Combo nodes). Decays to 0 after the window passes
+    /// GameStats.ComboCap (x3 base, raised to x5 by Pop upgrades). Decays to 0 after the window passes
     /// without an action.
     /// SPEC-ASSUMPTION: only the player's own pops and sorts build combo; drones do not.
     /// </summary>
@@ -59,10 +59,22 @@ namespace SignalLost
             EventBus.RaiseComboChanged(Combo, Mult);
         }
 
+        private float carry;
+
+        /// <summary>Extra bits from the combo. Fractions carry to the next pop, so x1.5 on 1-bit Static drops a bonus bit every second pop.</summary>
+        public int BonusBits(int baseBits)
+        {
+            carry += Mathf.Max(0f, Mult - 1f) * baseBits;
+            int whole = Mathf.FloorToInt(carry + 0.0001f);
+            carry -= whole;
+            return whole;
+        }
+
         public void ResetCombo()
         {
             if (Combo == 0) return;
             Combo = 0;
+            carry = 0f;
             EventBus.RaiseComboChanged(0, 1f);
         }
 

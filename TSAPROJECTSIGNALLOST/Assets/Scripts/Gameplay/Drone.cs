@@ -97,7 +97,7 @@ namespace SignalLost
             bool paused = DroneManager.I != null && DroneManager.I.Paused;
             bool idle = gm.State != GameState.Playing || (DayManager.I != null && !DayManager.I.InShiftOrLastCall);
 
-            if (trail != null) trail.emitting = SkillTree.I.TierCount("drone_speed") >= cfg.trailFromLevel;
+            if (trail != null) trail.emitting = GameStats.DroneSpeedMult > 1.01f;
 
             if (target != null && (!target.IsSweepable || target.ClaimedBy != this))
             {

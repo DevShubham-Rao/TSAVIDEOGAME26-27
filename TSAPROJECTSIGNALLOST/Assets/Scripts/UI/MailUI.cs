@@ -71,19 +71,19 @@ namespace SignalLost
             UIFactory.Stretch(dim.rectTransform);
             dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);
 
-            Image win = UIFactory.Panel(root, "Window", new Color(0.015f, 0.035f, 0.08f, 0.97f), Palette.Cyan, true);
+            Image win = UIFactory.Panel(root, "Window", Palette.Ink, null, true);
             window = win.rectTransform;
             UIFactory.Place(window, UIFactory.Center, UIFactory.Center, new Vector2(0f, -10f), new Vector2(1340f, 800f));
 
-            Image titleBar = UIFactory.Image(window, "TitleBar", UISprites.Square, new Color(0.23f, 0.94f, 1f, 0.12f), false);
+            Image titleBar = UIFactory.Image(window, "TitleBar", UISprites.Square, Palette.Raised, false);
             UIFactory.Place(titleBar.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -4f), new Vector2(1320f, 56f));
-            TextMeshProUGUI title = UIFactory.GlowText(window, "Title", "RELAY OMEGA // COMMS TERMINAL", 30f, Palette.Cyan, TextAlignmentOptions.Left);
+            TextMeshProUGUI title = UIFactory.Heading(window, "Title", "HALCYON // EARTH UPLINK", 32f, Color.white, TextAlignmentOptions.Left);
             UIFactory.Place(title.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(24f, -12f), new Vector2(900f, 44f));
             Button close = UIFactory.IconButton(window, "Close", "close", 48f, Close, Color.white);
             UIFactory.Place((RectTransform)close.transform, UIFactory.TopRight, UIFactory.TopRight, new Vector2(-10f, -8f), new Vector2(48f, 48f));
 
             // Inbox list.
-            Image inboxBg = UIFactory.Image(window, "InboxBg", UISprites.RoundedFill, new Color(0.03f, 0.06f, 0.13f, 1f), true);
+            Image inboxBg = UIFactory.Image(window, "InboxBg", UISprites.PlateFill, Palette.Panel, true);
             UIFactory.Place(inboxBg.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(16f, -72f), new Vector2(400f, 712f));
             RectTransform view = UIFactory.Rect("Viewport", inboxBg.transform);
             UIFactory.Stretch(view, 8f, 8f, 8f, 8f);
@@ -110,27 +110,27 @@ namespace SignalLost
 
             // Message pane.
             RectTransform pane = UIFactory.Place(UIFactory.Rect("Message", window), UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(436f, -72f), new Vector2(888f, 712f));
-            Image pbg = UIFactory.Image(pane, "Frame", UISprites.Circle, new Color(0.1f, 0.16f, 0.32f, 1f), false);
+            Image pbg = UIFactory.Image(pane, "Frame", UISprites.Circle, Palette.Raised, false);
             UIFactory.Place(pbg.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(0f, 0f), new Vector2(150f, 150f));
             portrait = UIFactory.Image(pbg.transform, "Portrait", UISprites.Portrait("hale"), Color.white, false);
             UIFactory.Stretch(portrait.rectTransform, 6f, 6f, 6f, 6f);
-            senderText = UIFactory.GlowText(pane, "Sender", "", 38f, Palette.Cyan, TextAlignmentOptions.Left);
+            senderText = UIFactory.Heading(pane, "Sender", "", 40f, Palette.Accent, TextAlignmentOptions.Left);
             UIFactory.Place(senderText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(170f, -6f), new Vector2(700f, 50f));
-            senderTitle = UIFactory.Text(pane, "SenderTitle", "", 22f, Palette.TextSoft, TextAlignmentOptions.Left, FontStyles.Italic);
+            senderTitle = UIFactory.Text(pane, "SenderTitle", "", 22f, Palette.TextSoft, TextAlignmentOptions.Left);
             UIFactory.Place(senderTitle.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(170f, -56f), new Vector2(700f, 30f));
             subjectText = UIFactory.Text(pane, "Subject", "", 28f, Color.white, TextAlignmentOptions.Left);
             UIFactory.Place(subjectText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(170f, -94f), new Vector2(700f, 40f));
 
-            Image bodyBg = UIFactory.Image(pane, "BodyBg", UISprites.RoundedFill, new Color(0.02f, 0.05f, 0.1f, 1f), true);
+            Image bodyBg = UIFactory.Image(pane, "BodyBg", UISprites.PlateFill, Palette.Panel, true);
             bodyArea = bodyBg.rectTransform;
             UIFactory.Place(bodyArea, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(0f, -164f), new Vector2(888f, 208f));
             bodyBg.gameObject.AddComponent<Button>().onClick.AddListener(SkipTypewriter);
-            bodyText = UIFactory.Text(bodyArea, "Body", "", 26f, Palette.Hex("#9CF7FF"), TextAlignmentOptions.TopLeft, FontStyles.Normal);
+            bodyText = UIFactory.Text(bodyArea, "Body", "", 26f, Palette.Text, TextAlignmentOptions.TopLeft, FontStyles.Normal);
             UIFactory.Stretch(bodyText.rectTransform, 24f, 20f, 24f, 20f);
 
-            repliedText = UIFactory.Text(pane, "Replied", "", 24f, Palette.TextSoft, TextAlignmentOptions.TopLeft, FontStyles.Italic);
+            repliedText = UIFactory.Text(pane, "Replied", "", 24f, Palette.TextSoft, TextAlignmentOptions.TopLeft);
             UIFactory.Place(repliedText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(4f, -378f), new Vector2(880f, 40f));
-            replyArea = UIFactory.Place(UIFactory.Rect("Replies", pane), UIFactory.BottomLeft, UIFactory.BottomLeft, Vector2.zero, new Vector2(888f, 300f));
+            replyArea = UIFactory.Place(UIFactory.Rect("Replies", pane), UIFactory.BottomLeft, UIFactory.BottomLeft, Vector2.zero, new Vector2(888f, 352f));
             VerticalLayoutGroup rv = replyArea.gameObject.AddComponent<VerticalLayoutGroup>();
             rv.spacing = 10f;
             rv.childAlignment = TextAnchor.LowerCenter;
@@ -142,7 +142,7 @@ namespace SignalLost
             emptyText = UIFactory.Text(pane, "Empty", "NO MESSAGES.\nTHE STATIC HUMS QUIETLY.", 34f, Palette.Dim);
             UIFactory.Stretch(emptyText.rectTransform);
 
-            Image scan = UIFactory.Image(window, "Scanlines", UISprites.Scanlines, new Color(0.6f, 1f, 1f, 0.5f), false);
+            Image scan = UIFactory.Image(window, "Scanlines", UISprites.Scanlines, Palette.WithAlpha(Palette.Text, 0.035f), false);
             scan.type = Image.Type.Tiled;
             scan.pixelsPerUnitMultiplier = 0.4f;
             UIFactory.Stretch(scan.rectTransform, 4f, 4f, 4f, 4f);
@@ -198,8 +198,8 @@ namespace SignalLost
                 MailEntry entry = e;
                 SenderDef s = Balance.I.Sender(e.From);
                 bool selected = entry == current;
-                Color fill = selected ? new Color(0.08f, 0.2f, 0.32f, 1f) : new Color(0.05f, 0.09f, 0.18f, 1f);
-                Button b = UIFactory.Button(inboxContent, "Row", null, 0f, () => Show(entry), fill, selected ? Palette.Cyan : Palette.WithAlpha(Palette.Dim, 0.6f));
+                Color fill = selected ? Palette.Raised : Palette.Panel;
+                Button b = UIFactory.Button(inboxContent, "Row", null, 0f, () => Show(entry), fill, selected ? Palette.Accent : Palette.WithAlpha(Palette.Line, 0.7f));
                 RectTransform rt = (RectTransform)b.transform;
                 rt.sizeDelta = new Vector2(370f, 84f);
                 LayoutElement le = b.gameObject.AddComponent<LayoutElement>();
@@ -286,22 +286,31 @@ namespace SignalLost
             if (e.Replied >= 0)
             {
                 MailReply r = e.Def.replies[e.Replied];
-                repliedText.text = "> YOU REPLIED: " + (r.symbols ? "(a pattern of shapes)" : r.text);
+                repliedText.text = "> " + (r.symbols ? "(shapes)" : r.text);
                 return;
             }
             List<int> visible = MailDirector.I.VisibleReplyIndices(e.Def);
-            foreach (int idx in visible)
+            int hidden = 0;
+            for (int idx = 0; idx < e.Def.replies.Count; idx++)
             {
                 MailReply r = e.Def.replies[idx];
+                bool openReply = visible.Contains(idx);
+                // A failed skill check stays on screen, greyed out, so you can see what to build toward.
+                if (!openReply && r.SkillBranch == null) { hidden++; continue; }
                 int replyIndex = idx;
                 bool channel = r.NeedsOpenChannel;
-                Color border = channel ? Palette.Magenta : Palette.Cyan;
-                Color fill = channel ? new Color(0.2f, 0.05f, 0.2f, 1f) : new Color(0.05f, 0.1f, 0.2f, 1f);
-                string label = r.symbols ? "" : (channel ? "[OPEN CHANNEL]  " + r.text : r.text);
-                string hintText = GameStats.ResolveHint(r.hint);
+                bool skill = r.SkillBranch != null;
+                Color border = channel ? Palette.Magenta : Palette.Line;
+                Color fill = channel ? new Color(0.2f, 0.05f, 0.2f, 1f) : Palette.Raised;
+                if (skill) { border = openReply ? Palette.Gold : Palette.Dim; fill = openReply ? new Color(0.16f, 0.12f, 0.02f, 1f) : new Color(0.05f, 0.06f, 0.1f, 1f); }
+                string check = skill ? r.SkillBranch.ToUpperInvariant() + " SKILL " + r.SkillLevel : "";
+                string label = r.symbols ? "" : (channel ? "[OPEN CHANNEL]  " + r.text : (skill ? "[" + check + "]  " + r.text : r.text));
+                string hintText = skill && !openReply ? "Needs " + check + " (you have " + GameStats.SkillLevel(r.SkillBranch) + ")" : GameStats.ResolveHint(r.hint);
                 bool hasHint = !string.IsNullOrEmpty(hintText);
-                float h = hasHint ? 96f : 74f;
-                Button b = UIFactory.Button(replyArea, "Reply", label, 26f, () => OnReply(e, replyIndex, null), fill, border, channel ? Palette.Magenta : Color.white);
+                bool tight = e.Def.replies.Count - hidden > 3; // four replies still fit the panel
+                float h = tight ? 80f : (hasHint ? 96f : 74f);
+                Button b = UIFactory.Button(replyArea, "Reply", label, 26f, () => OnReply(e, replyIndex, null), fill, border, channel ? Palette.Magenta : (skill ? (openReply ? Palette.Gold : Palette.Dim) : Color.white));
+                b.interactable = openReply;
                 RectTransform rt = (RectTransform)b.transform;
                 rt.sizeDelta = new Vector2(888f, h);
                 LayoutElement le = b.gameObject.AddComponent<LayoutElement>();
@@ -312,18 +321,18 @@ namespace SignalLost
                 if (lbl != null)
                 {
                     lbl.alignment = TextAlignmentOptions.Left;
-                    lbl.rectTransform.offsetMin = new Vector2(24f, hasHint ? 34f : lbl.rectTransform.offsetMin.y);
+                    lbl.rectTransform.offsetMin = new Vector2(24f, hasHint ? (tight ? 30f : 34f) : lbl.rectTransform.offsetMin.y);
                 }
                 if (r.symbols)
                 {
-                    RectTransform sym = UIFactory.Place(UIFactory.Rect("Symbols", rt), UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(10f, 0f), new Vector2(400f, hasHint ? 60f : h));
-                    SymbolText.Build(sym, r.text, 40f);
+                    RectTransform sym = UIFactory.Place(UIFactory.Rect("Symbols", rt), UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(10f, 0f), new Vector2(400f, hasHint ? (tight ? 48f : 60f) : h));
+                    SymbolText.Build(sym, r.text, tight ? 32f : 40f);
                 }
                 if (hasHint)
                 {
                     // What this reply gives and costs.
                     TextMeshProUGUI hint = UIFactory.Text(rt, "Hint", hintText, 18f, Palette.TextSoft, TextAlignmentOptions.Left, FontStyles.Normal);
-                    UIFactory.Stretch(hint.rectTransform, 26f, 58f, 20f, 6f);
+                    UIFactory.Stretch(hint.rectTransform, 26f, tight ? 46f : 58f, 20f, 6f);
                     hint.enableWordWrapping = true;
                     hint.enableAutoSizing = true;
                     hint.fontSizeMin = 13f;
@@ -331,10 +340,9 @@ namespace SignalLost
                 }
                 replyButtons.Add(b.gameObject);
             }
-            int hidden = e.Def.replies.Count - visible.Count;
             if (hidden > 0)
             {
-                repliedText.text = "<color=#5A6488>(" + hidden + " more reply option" + (hidden > 1 ? "s" : "") + " needs Open Channel)</color>";
+                repliedText.text = "<color=#7C89A8>Open Channel adds a reply</color>";
             }
         }
 
@@ -353,7 +361,7 @@ namespace SignalLost
         private System.Collections.IEnumerator FlyIcon(string iconId, Color color, Vector3 from)
         {
             Canvas canvas = GetComponentInParent<Canvas>();
-            Image img = UIFactory.Image(canvas.transform, "FlyIcon", UISprites.Icon(iconId), color, false);
+            Image img = UIFactory.Image(canvas.transform, "FlyIcon", UISprites.Icon(iconId), UISprites.IconTint(iconId, color), false);
             RectTransform rt = img.rectTransform;
             rt.sizeDelta = new Vector2(110f, 110f);
             rt.position = from;

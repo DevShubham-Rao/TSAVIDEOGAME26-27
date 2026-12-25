@@ -67,19 +67,24 @@ namespace SignalLost
             arrow = arrowImage.rectTransform;
             arrow.anchorMin = arrow.anchorMax = UIFactory.Center;
             arrow.sizeDelta = new Vector2(56f, 56f);
+            // Wide targets (buttons, cards, bars) get a frame around them; a circle that big would cover the screen.
+            wideFrame = UIFactory.Panel(root, "Frame", Color.clear, Palette.Gold, false).rectTransform;
+            wideFrame.anchorMin = wideFrame.anchorMax = UIFactory.Center;
+            wideGroup = UIFactory.Group(wideFrame.gameObject);
+            wideGroup.alpha = 0f;
 
             // The box never blocks clicks (only its Skip button does), and it sits at the top-left, away from
             // the chutes at the bottom and the mail reply buttons.
-            Image box = UIFactory.Panel(root, "Comms", new Color(0.02f, 0.05f, 0.11f, 1f), Palette.Cyan, false);
+            Image box = UIFactory.Panel(root, "Comms", Palette.Panel, Palette.Accent, false);
             comms = box.rectTransform;
             UIFactory.Place(comms, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(24f, -168f), new Vector2(780f, 150f));
             commsGroup = UIFactory.Group(box.gameObject);
             commsGroup.alpha = 0f;
-            Image frame = UIFactory.Image(comms, "PortraitFrame", UISprites.Circle, new Color(0.1f, 0.16f, 0.32f, 1f), false);
+            Image frame = UIFactory.Image(comms, "PortraitFrame", UISprites.Circle, Palette.Raised, false);
             UIFactory.Place(frame.rectTransform, UIFactory.MidLeft, UIFactory.MidLeft, new Vector2(14f, 0f), new Vector2(104f, 104f));
             portrait = UIFactory.Image(frame.transform, "Portrait", UISprites.Portrait("hale"), Color.white, false);
             UIFactory.Stretch(portrait.rectTransform, 5f, 5f, 5f, 5f);
-            speakerText = UIFactory.Text(comms, "Speaker", "COMMANDER HALE", 18f, Palette.Cyan, TextAlignmentOptions.Left);
+            speakerText = UIFactory.Text(comms, "Speaker", "COMMANDER HALE", 18f, Palette.Accent, TextAlignmentOptions.Left);
             UIFactory.Place(speakerText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(132f, -10f), new Vector2(400f, 26f));
             lineText = UIFactory.Text(comms, "Line", "", 30f, Color.white, TextAlignmentOptions.TopLeft);
             UIFactory.Place(lineText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(132f, -38f), new Vector2(620f, 104f));
@@ -88,8 +93,8 @@ namespace SignalLost
             lineText.fontSizeMax = 28f;
             progressText = UIFactory.Text(comms, "Progress", "", 22f, Palette.Gold, TextAlignmentOptions.Right);
             UIFactory.Place(progressText.rectTransform, UIFactory.BottomRight, UIFactory.BottomRight, new Vector2(-16f, 10f), new Vector2(120f, 30f));
-            skipButton = UIFactory.Button(comms, "Skip", "SKIP", 18f, AskSkip, new Color(0.08f, 0.1f, 0.18f, 1f), Palette.Dim, Palette.TextSoft);
-            UIFactory.Place((RectTransform)skipButton.transform, UIFactory.TopRight, UIFactory.TopRight, new Vector2(-10f, -10f), new Vector2(96f, 36f));
+            skipButton = UIFactory.Button(comms, "Skip", "SKIP", 18f, AskSkip, Palette.Raised, Palette.Dim, Palette.TextSoft);
+            UIFactory.Place((RectTransform)skipButton.transform, UIFactory.TopRight, UIFactory.TopRight, new Vector2(-10f, -8f), new Vector2(84f, 28f));
             UIFactory.EnableNav(skipButton);
             skipButton.gameObject.SetActive(false);
 
@@ -141,6 +146,11 @@ namespace SignalLost
             skipButton.gameObject.SetActive(show);
         }
 
+        private RectTransform wideFrame;
+        private CanvasGroup wideGroup;
+        /// <summary>Screen size of a UI target, or zero for a point in the world.</summary>
+        public Vector2 TargetRect { get; set; }
+
         public void SetTarget(bool active, Vector2 screen, float radiusPx, bool withSpotlight)
         {
             targetActive = active;
@@ -189,7 +199,7 @@ namespace SignalLost
             stamp.gameObject.SetActive(true);
             stamp.text = string.IsNullOrEmpty(text) ? "NICE!" : text;
             stamp.fontSize = level == "huge" ? 170f : (level == "big" ? 140f : 110f);
-            stamp.color = level == "huge" ? Palette.Gold : Palette.Cyan;
+            stamp.color = level == "huge" ? Palette.Accent : Palette.Paper;
             Juice.StampIn(stamp.transform, 0.35f);
             yield return new WaitForSecondsRealtime(0.9f);
             float t = 0f;
@@ -248,12 +258,21 @@ namespace SignalLost
 
             // Layout: under the HUD during a shift; a smaller box in the top-left corner on the end-of-day screen.
             bool night = EndOfDayScreen.I != null && EndOfDayScreen.I.IsOpen;
+            bool tree = night && EndOfDayScreen.I.Current == EndOfDayScreen.Step.Tree;
+            bool puzzle = !night && EventDirector.I != null && EventDirector.I.Running;
             Vector2 wantPos = night ? new Vector2(24f, -24f) : new Vector2(24f, -168f);
-            Vector2 wantSize = night ? new Vector2(450f, 176f) : new Vector2(780f, 150f);
+            Vector2 wantSize = night ? new Vector2(450f, 126f) : new Vector2(780f, 150f);
+            if (puzzle) wantSize = new Vector2(500f, 184f); // narrow, so the puzzle's title and timer stay clear
+            if (tree)
+            {
+                // Bottom middle, between Undo and Start Day: the goal bar and the tree stay clear.
+                wantSize = new Vector2(Mathf.Clamp(root.rect.width - 1010f, 450f, 920f), 130f);
+                wantPos = new Vector2(436f, -(root.rect.height - 144f));
+            }
             comms.anchoredPosition = wantPos;
             comms.sizeDelta = wantSize;
             lineText.rectTransform.sizeDelta = new Vector2(wantSize.x - 160f, wantSize.y - 46f);
-            lineText.fontSizeMax = night ? 24f : 28f;
+            lineText.fontSizeMax = night || puzzle ? 24f : 28f;
 
             // Comms box + typewriter (fast; never blocks input).
             commsGroup.alpha = Mathf.MoveTowards(commsGroup.alpha, commsVisible ? 1f : 0f, dt * 6f);
@@ -283,7 +302,9 @@ namespace SignalLost
             ringAlpha = Mathf.MoveTowards(ringAlpha, targetActive ? 1f : 0f, dt * 5f);
             nudge = Mathf.MoveTowards(nudge, 0f, dt * 0.6f);
             spotlight.color = new Color(0f, 0.01f, 0.05f, spotAlpha);
-            ringImage.color = new Color(1f, 0.85f, 0.25f, ringAlpha);
+            bool wide = TargetRect.y > 0f && TargetRect.x > TargetRect.y * 1.8f;
+            ringImage.color = new Color(1f, 0.85f, 0.25f, wide ? 0f : ringAlpha);
+            wideGroup.alpha = wide ? ringAlpha : 0f;
             arrowImage.color = new Color(1f, 0.85f, 0.25f, ringAlpha);
             if (ringAlpha <= 0.001f && spotAlpha <= 0.001f) return;
 
@@ -298,6 +319,9 @@ namespace SignalLost
             float pulse = 1f + 0.1f * Mathf.Sin(t * 6f) + nudge * (nudgeScale - 1f) * (0.5f + 0.5f * Mathf.Sin(t * 14f));
             ring.anchoredPosition = local;
             ring.sizeDelta = Vector2.one * r * 2.1f * pulse;
+            wideFrame.anchoredPosition = local;
+            wideFrame.sizeDelta = TargetRect / scale + Vector2.one * (14f + 10f * pulse);
+            if (wide) r = TargetRect.y / scale * 0.5f; // the arrow sits right by the frame
 
             // Arrow above the target, or below it when the target is near the top of the screen.
             float bounce = (14f + nudge * 26f) * Mathf.Abs(Mathf.Sin(t * 5f));

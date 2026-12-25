@@ -26,11 +26,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _AtmoStrength: 2.2
-    - _Bands: 11
+    - _Bands: 7
     - _Brightness: 0.9
     m_Colors:
-    - _AtmoColor: {r: 0.45, g: 0.9, b: 1, a: 1}
-    - _ColorA: {r: 0.41999996, g: 0.24999997, b: 0.75, a: 1}
-    - _ColorB: {r: 0.15999997, g: 0.62, b: 0.78, a: 1}
-    - _ColorC: {r: 0.95, g: 0.62, b: 0.54999995, a: 1}
+    - _AtmoColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    - _ColorA: {r: 0.1, g: 0.22, b: 0.7, a: 1}
+    - _ColorB: {r: 0.22, g: 0.48, b: 0.95, a: 1}
+    - _ColorC: {r: 0.7, g: 0.88, b: 1, a: 1}
   m_BuildTextureStacks: []

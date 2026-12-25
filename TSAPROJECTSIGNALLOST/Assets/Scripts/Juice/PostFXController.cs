@@ -52,7 +52,16 @@ namespace SignalLost
 
         public void Apply()
         {
-            if (bloom != null) bloom.active = GameSettings.S.bloom;
+            int q = GameSettings.S.quality;
+            if (bloom != null)
+            {
+                bloom.active = GameSettings.S.bloom;
+                bloom.downscale.value = q == 0 ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half;
+                bloom.maxIterations.value = q == 0 ? 4 : 6;
+            }
+            // SMAA is the most expensive full-screen pass in the frame: High only. Medium still has MSAA.
+            Camera cam = GameManager.I != null ? GameManager.I.Cam : null;
+            if (cam != null) cam.GetUniversalAdditionalCameraData().antialiasing = q == 2 ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.None;
         }
 
         private void OnPause(bool paused)

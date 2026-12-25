@@ -63,6 +63,8 @@ namespace SignalLost
             if (swirl != null) swirl.Play();
         }
 
+        private float holeTimer;
+
         public void Tick(Vector3 p)
         {
             cursor = p;
@@ -88,6 +90,22 @@ namespace SignalLost
                     }
                     float closeness = 1f - Mathf.Clamp01(dist / Mathf.Max(0.01f, radius));
                     blob.Pull(p, b.vacuum.pullSpeed * GameStats.SweepSpeed * (0.45f + closeness), dt);
+                }
+            }
+
+            // Black Hole: small red Static near the nozzle gets swallowed whole (popped, its bits pulled in).
+            if (GameStats.BlackHole && Held.Count < capacity && BlobActions.Scoring)
+            {
+                holeTimer -= dt;
+                if (holeTimer <= 0f)
+                {
+                    holeTimer = 0.3f;
+                    Blob prey = BlobSpawner.I.FindNearest(p, radius * 0.7f, x => x.IsPoppable && !x.IsGolden && !x.IsMega && !x.IsBurst && !x.EventBlob && x.Type != null && x.Type.id == "static");
+                    if (prey != null)
+                    {
+                        VFXPlayer.Beam(prey.Position, p, Palette.Purple);
+                        BlobActions.Pop(prey, PopCause.Drone, 1d, 0);
+                    }
                 }
             }
 

@@ -24,7 +24,7 @@ namespace SignalLost.EditorTools
         private const string UrpPackage = "Packages/com.unity.render-pipelines.universal";
 
         /// <summary>Bump when generated content (scene, prefabs) changes so open projects rebuild it once.</summary>
-        public const int SetupVersion = 3;
+        public const int SetupVersion = 7;
         private const string VersionMarker = "Assets/Settings/SL_SetupVersion.txt";
 
         private static int InstalledVersion
@@ -94,7 +94,7 @@ namespace SignalLost.EditorTools
             {
                 EnsureUrp();
                 PlayerSettings.colorSpace = ColorSpace.Linear;
-                PlayerSettings.companyName = "Relay Omega";
+                PlayerSettings.companyName = "Relay Omega"; // save folder name: changing it would move every player's saves
                 PlayerSettings.productName = "Signal Lost - Static Sweeper";
                 PlayerSettings.bundleVersion = "2.0.0";
                 PlaceholderModelBuilder.BuildAll();
@@ -162,6 +162,38 @@ namespace SignalLost.EditorTools
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None,
             };
+            // -slBotDefine: compile the Playtest Bot into the player (balance runs only, never for release).
+            if (Array.IndexOf(args, "-slBotDefine") >= 0) options.extraScriptingDefines = new[] { "SL_PLAYTEST_BOT" };
+            UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(options);
+            Debug.Log("[Signal Lost] Build result: " + report.summary.result + " -> " + output);
+            if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
+        /// <summary>Makes the folder to upload to a website. It works on any web host, with no server setup.</summary>
+        [MenuItem("Tools/Signal Lost/Build Web Player")]
+        public static void BuildWeb()
+        {
+            string output = "WebBuild";
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-slBuildPath") output = args[i + 1];
+            }
+            UnityEditor.Build.NamedBuildTarget web = UnityEditor.Build.NamedBuildTarget.WebGL;
+            PlayerSettings.WebGL.template = "PROJECT:SignalLost";
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true; // the page unzips the files itself, so the host needs no special headers
+            PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.Medium);
+            PlayerSettings.SetIl2CppCodeGeneration(web, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+            AssetDatabase.SaveAssets();
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = new[] { SceneBuilder.ScenePath },
+                locationPathName = output,
+                target = BuildTarget.WebGL,
+                targetGroup = BuildTargetGroup.WebGL,
+                options = BuildOptions.None,
+            };
             UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(options);
             Debug.Log("[Signal Lost] Build result: " + report.summary.result + " -> " + output);
             if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
@@ -212,7 +244,7 @@ namespace SignalLost.EditorTools
 
             // Quality presets for Settings > Graphics: Low / Medium / High each get their own URP asset.
             ScriptableRendererData renderer = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(RendererPath);
-            UniversalRenderPipelineAsset low = QualityAsset("Assets/Settings/SL_URP_Low.asset", renderer, 1, 0f, 0.85f);
+            UniversalRenderPipelineAsset low = QualityAsset("Assets/Settings/SL_URP_Low.asset", renderer, 1, 0f, 0.75f);
             UniversalRenderPipelineAsset medium = QualityAsset("Assets/Settings/SL_URP_Medium.asset", renderer, 2, 25f, 1f);
             UniversalRenderPipelineAsset high = existing;
 
@@ -243,6 +275,14 @@ namespace SignalLost.EditorTools
             a.msaaSampleCount = msaa;
             a.shadowDistance = shadowDistance;
             a.renderScale = renderScale;
+            SerializedObject so = new SerializedObject(a);
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = 1024;
+            if (shadowDistance <= 0f)
+            {
+                so.FindProperty("m_MainLightShadowsSupported").boolValue = false;
+                so.FindProperty("m_AdditionalLightsRenderingMode").intValue = 0;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(a);
             return a;
         }

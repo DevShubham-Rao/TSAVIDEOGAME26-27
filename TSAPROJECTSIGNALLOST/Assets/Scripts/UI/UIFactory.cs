@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace SignalLost
 {
     /// <summary>
-    /// Builds the code-driven uGUI: dark navy panels (#0B1026 at 85%) with 2 px neon cyan borders and
-    /// rounded 10 px corners, chunky bold text, glowing accents.
+    /// Builds the code-driven uGUI from one design system: solid cut-corner plates with quiet line borders,
+    /// yellow for the main button and Data, one type scale (<see cref="Size"/>), colors only from <see cref="Palette"/>.
     /// </summary>
     public static class UIFactory
     {
@@ -24,7 +24,21 @@ namespace SignalLost
 
         public static TMP_FontAsset Font
         {
-            get { return TMP_Settings.defaultFontAsset; }
+            get
+            {
+                GameAssets a = GameManager.I != null ? GameManager.I.Assets : null;
+                return a != null && a.bodyFont != null ? a.bodyFont : TMP_Settings.defaultFontAsset;
+            }
+        }
+
+        /// <summary>Headings, numbers and glowing labels. The glow/outline materials are built on this font's atlas.</summary>
+        public static TMP_FontAsset HeadingFont
+        {
+            get
+            {
+                GameAssets a = GameManager.I != null ? GameManager.I.Assets : null;
+                return a != null && a.headingFont != null ? a.headingFont : Font;
+            }
         }
 
         /// <summary>Soft cyan underlay glow (asset from GameAssets so the shader variant ships in builds).</summary>
@@ -35,13 +49,13 @@ namespace SignalLost
                 if (glowMaterial != null) return glowMaterial;
                 GameAssets a = GameManager.I != null ? GameManager.I.Assets : null;
                 if (a != null && a.tmpGlowMaterial != null) glowMaterial = a.tmpGlowMaterial;
-                else if (Font != null)
+                else if (HeadingFont != null)
                 {
-                    glowMaterial = new Material(Font.material);
+                    glowMaterial = new Material(HeadingFont.material);
                     glowMaterial.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-                    glowMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.23f, 0.94f, 1f, 0.55f));
-                    glowMaterial.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.7f);
-                    glowMaterial.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.5f);
+                    glowMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, Palette.WithAlpha(Palette.Cyan, 0.55f));
+                    glowMaterial.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.35f);
+                    glowMaterial.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.12f);
                 }
                 return glowMaterial;
             }
@@ -54,11 +68,11 @@ namespace SignalLost
                 if (outlineMaterial != null) return outlineMaterial;
                 GameAssets a = GameManager.I != null ? GameManager.I.Assets : null;
                 if (a != null && a.tmpOutlineMaterial != null) outlineMaterial = a.tmpOutlineMaterial;
-                else if (Font != null)
+                else if (HeadingFont != null)
                 {
-                    outlineMaterial = new Material(Font.material);
+                    outlineMaterial = new Material(HeadingFont.material);
                     outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
-                    outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.02f, 0.03f, 0.1f, 1f));
+                    outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, Palette.Ink);
                     outlineMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.15f);
                 }
                 return outlineMaterial;
@@ -106,6 +120,19 @@ namespace SignalLost
         public static readonly Vector2 MidLeft = new Vector2(0f, 0.5f);
         public static readonly Vector2 MidRight = new Vector2(1f, 0.5f);
 
+        // ---------------- type scale ----------------
+
+        // small, label, body, large body, heading 3, heading 2, heading 1, display, giant
+        private static readonly float[] Sizes = { 16f, 18f, 22f, 26f, 32f, 40f, 56f, 72f, 96f, 120f, 168f };
+
+        /// <summary>The nearest size of the type scale, so no screen invents its own.</summary>
+        public static float Size(float want)
+        {
+            float best = Sizes[0];
+            foreach (float s in Sizes) if (Mathf.Abs(s - want) <= Mathf.Abs(best - want)) best = s;
+            return best;
+        }
+
         // ---------------- graphics ----------------
 
         public static Image Image(Transform parent, string name, Sprite sprite, Color color, bool raycast = false)
@@ -119,18 +146,47 @@ namespace SignalLost
             return img;
         }
 
-        /// <summary>Navy rounded panel with a cyan border. Returns the fill image (border is a child).</summary>
+        /// <summary>A metal plate with a quiet border. Returns the fill image (border is a child).</summary>
         public static Image Panel(Transform parent, string name, Color? fill = null, Color? border = null, bool raycast = true)
         {
-            Image bg = Image(parent, name, UISprites.RoundedFill, fill ?? Palette.PanelNavy, raycast);
-            bg.pixelsPerUnitMultiplier = 1.6f;
+            Image bg = Image(parent, name, UISprites.PlateFill, fill ?? Palette.Panel, raycast);
             UIContrast.Tag(bg, UIContrast.Role.PanelFill);
             if (border.HasValue && border.Value.a <= 0f) return bg;
-            Image b = Image(bg.transform, "Border", UISprites.RoundedBorder, border ?? Palette.Cyan, false);
-            b.pixelsPerUnitMultiplier = 1.6f;
+            Image b = Image(bg.transform, "Border", UISprites.PlateBorder, border ?? Palette.Line, false);
             Stretch(b.rectTransform);
             UIContrast.Tag(b, UIContrast.Role.Border);
             return bg;
+        }
+
+        /// <summary>A strip of hazard tape along the top edge of a panel: marks the big station screens.</summary>
+        public static Image Tape(Transform panel, float inset = 22f)
+        {
+            Image s = Image(panel, "Tape", UISprites.Stripes, Palette.Accent, false);
+            s.type = UnityEngine.UI.Image.Type.Tiled;
+            s.pixelsPerUnitMultiplier = 2.6f;
+            RectTransform rt = s.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(inset, -14f);
+            rt.offsetMax = new Vector2(-inset, -4f);
+            return s;
+        }
+
+        /// <summary>Turns a button into the one main action of its screen: solid yellow, dark label.</summary>
+        public static Button Primary(Button b)
+        {
+            Image bg = (Image)b.targetGraphic;
+            UIContrast tag = bg.GetComponent<UIContrast>();
+            if (tag != null) UnityEngine.Object.DestroyImmediate(tag);
+            bg.color = Palette.Accent;
+            Transform border = bg.transform.Find("Border");
+            if (border != null) border.gameObject.SetActive(false);
+            Transform high = b.transform.Find("Highlight");
+            if (high != null) high.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+            Transform label = b.transform.Find("Label");
+            if (label != null) label.GetComponent<TextMeshProUGUI>().color = Palette.Ink;
+            return b;
         }
 
         public static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color color,
@@ -140,8 +196,8 @@ namespace SignalLost
             TextMeshProUGUI t = rt.gameObject.AddComponent<TextMeshProUGUI>();
             if (Font != null) t.font = Font;
             t.text = text;
-            t.fontSize = size;
-            t.color = color;
+            t.fontSize = Size(size);
+            t.color = color == Color.white ? Palette.Text : color;
             t.alignment = align;
             t.fontStyle = style;
             t.raycastTarget = false;
@@ -161,20 +217,16 @@ namespace SignalLost
         }
 
         /// <summary>
-        /// Big menu button: hover/focus = scale 1.05 + glow + blip, click = punch + pop. Keyboard-navigable.
+        /// Big menu button: hover/focus = scale 1.05 + tint + blip, click = punch + pop. Keyboard-navigable.
         /// </summary>
         public static Button MenuButton(Transform parent, string name, string label, float fontSize, Action onClick, Vector2 size, Color? border = null)
         {
             RectTransform rt = Rect(name, parent);
             rt.sizeDelta = size;
-            Image glow = Image(rt, "Glow", UISprites.Glow, border ?? Palette.Cyan, false);
-            Place(glow.rectTransform, Center, Center, Vector2.zero, size + new Vector2(150f, 120f));
-            Image bg = Panel(rt, "Bg", new Color(0.05f, 0.09f, 0.2f, 1f), border ?? Palette.Cyan, true);
+            Image bg = Panel(rt, "Bg", Palette.Raised, border, true);
             Stretch(bg.rectTransform);
-            // Hover / focus tint drawn over the opaque fill (the glow behind it only shows at the edges).
-            Color hc = border ?? Palette.Cyan;
-            Image highlight = Image(rt, "Highlight", UISprites.RoundedFill, new Color(hc.r, hc.g, hc.b, 0f), false);
-            highlight.pixelsPerUnitMultiplier = 1.6f;
+            // Hover / focus tint drawn over the opaque fill.
+            Image highlight = Image(rt, "Highlight", UISprites.PlateFill, Palette.WithAlpha(border ?? Palette.Accent, 0f), false);
             Stretch(highlight.rectTransform);
             Button b = rt.gameObject.AddComponent<Button>();
             // Transition must be None before targetGraphic is set: otherwise the default ColorTint fades the
@@ -191,10 +243,10 @@ namespace SignalLost
                 Stretch(t.rectTransform, 14f, 2f, 14f, 2f);
                 t.enableWordWrapping = false;
                 t.enableAutoSizing = true;
-                t.fontSizeMax = fontSize;
+                t.fontSizeMax = Size(fontSize);
                 t.fontSizeMin = Mathf.Max(10f, fontSize * 0.55f);
             }
-            rt.gameObject.AddComponent<MenuButtonFX>().Init(glow, highlight);
+            rt.gameObject.AddComponent<MenuButtonFX>().Init(highlight);
             return b;
         }
 
@@ -203,16 +255,16 @@ namespace SignalLost
         {
             RectTransform rt = Rect(name, parent);
             rt.sizeDelta = size;
-            Image bg = Image(rt, "Background", UISprites.RoundedSmallFill, new Color(0.03f, 0.06f, 0.14f, 1f), true);
+            Image bg = Image(rt, "Background", UISprites.PlateSmall, Palette.Well, true);
             Stretch(bg.rectTransform, 0f, 10f, 0f, 10f);
             UIContrast.Tag(bg, UIContrast.Role.PanelFill);
             RectTransform fillArea = Rect("Fill Area", rt);
             Stretch(fillArea, 6f, 12f, 20f, 12f);
-            Image fill = Image(fillArea, "Fill", UISprites.RoundedSmallFill, Palette.Cyan, false);
+            Image fill = Image(fillArea, "Fill", UISprites.PlateSmall, Palette.Accent, false);
             fill.rectTransform.sizeDelta = new Vector2(10f, 0f);
             RectTransform handleArea = Rect("Handle Slide Area", rt);
             Stretch(handleArea, 14f, 0f, 14f, 0f);
-            Image handle = Image(handleArea, "Handle", UISprites.Circle, Color.white, true);
+            Image handle = Image(handleArea, "Handle", UISprites.Circle, Palette.Paper, true);
             handle.rectTransform.sizeDelta = new Vector2(size.y, 0f);
             Slider s = rt.gameObject.AddComponent<Slider>();
             s.fillRect = fill.rectTransform;
@@ -220,9 +272,9 @@ namespace SignalLost
             s.targetGraphic = handle;
             s.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             ColorBlock cb = s.colors;
-            cb.highlightedColor = Palette.Cyan;
-            cb.selectedColor = Palette.Cyan;
-            cb.pressedColor = Palette.Gold;
+            cb.highlightedColor = Palette.Accent;
+            cb.selectedColor = Palette.Accent;
+            cb.pressedColor = Palette.Paper;
             s.colors = cb;
             EnableNav(s);
             if (onChange != null) s.onValueChanged.AddListener(v => onChange(v));
@@ -235,13 +287,13 @@ namespace SignalLost
         {
             return new TMP_DefaultControls.Resources
             {
-                standard = UISprites.RoundedSmallFill,
-                background = UISprites.RoundedSmallFill,
-                inputField = UISprites.RoundedSmallFill,
+                standard = UISprites.PlateSmall,
+                background = UISprites.PlateSmall,
+                inputField = UISprites.PlateSmall,
                 knob = UISprites.Circle,
                 checkmark = UISprites.Star,
                 dropdown = UISprites.Triangle,
-                mask = UISprites.RoundedSmallFill,
+                mask = UISprites.PlateSmall,
             };
         }
 
@@ -256,7 +308,7 @@ namespace SignalLost
             rt.sizeDelta = size;
             TMP_Dropdown d = go.GetComponent<TMP_Dropdown>();
             Image bg = go.GetComponent<Image>();
-            bg.color = new Color(0.05f, 0.09f, 0.2f, 1f);
+            bg.color = Palette.Raised;
             UIContrast.Tag(bg, UIContrast.Role.PanelFill);
             if (d.captionText != null)
             {
@@ -273,15 +325,15 @@ namespace SignalLost
             if (arrow != null)
             {
                 arrow.localRotation = Quaternion.Euler(0f, 0f, 180f);
-                arrow.GetComponent<Image>().color = Palette.Cyan;
+                arrow.GetComponent<Image>().color = Palette.Accent;
             }
             if (d.template != null)
             {
                 Image tbg = d.template.GetComponent<Image>();
-                if (tbg != null) tbg.color = new Color(0.03f, 0.05f, 0.12f, 0.98f);
+                if (tbg != null) tbg.color = Palette.Panel;
                 d.template.sizeDelta = new Vector2(d.template.sizeDelta.x, 300f);
                 Transform itemBg = d.template.Find("Viewport/Content/Item/Item Background");
-                if (itemBg != null) itemBg.GetComponent<Image>().color = new Color(0.1f, 0.2f, 0.35f, 1f);
+                if (itemBg != null) itemBg.GetComponent<Image>().color = Palette.Raised;
                 Transform check = d.template.Find("Viewport/Content/Item/Item Checkmark");
                 if (check != null) check.GetComponent<Image>().color = Palette.Gold;
             }
@@ -298,7 +350,7 @@ namespace SignalLost
             rt.SetParent(parent, false);
             rt.sizeDelta = size;
             TMP_InputField f = go.GetComponent<TMP_InputField>();
-            go.GetComponent<Image>().color = new Color(0.02f, 0.04f, 0.1f, 1f);
+            go.GetComponent<Image>().color = Palette.Well;
             if (f.textComponent != null)
             {
                 f.textComponent.color = Color.white;
@@ -316,18 +368,29 @@ namespace SignalLost
             return f;
         }
 
-        public static TextMeshProUGUI GlowText(Transform parent, string name, string text, float size, Color color,
+        /// <summary>Headings and big numbers: the heading font, warm paper white, no glow.</summary>
+        public static TextMeshProUGUI Heading(Transform parent, string name, string text, float size, Color color,
             TextAlignmentOptions align = TextAlignmentOptions.Center)
         {
-            TextMeshProUGUI t = Text(parent, name, text, size, color, align);
+            TextMeshProUGUI t = Text(parent, name, text, size, color == Color.white ? Palette.Paper : color, align);
+            t.font = HeadingFont;
+            return t;
+        }
+
+        /// <summary>The game's logo: the only text that glows.</summary>
+        public static TextMeshProUGUI LogoText(Transform parent, string name, string text, float size, Color color)
+        {
+            TextMeshProUGUI t = Heading(parent, name, text, size, color);
             if (GlowMaterial != null) t.fontSharedMaterial = GlowMaterial;
             return t;
         }
 
+        /// <summary>Heading font with a dark outline, for text over the game world.</summary>
         public static TextMeshProUGUI OutlineText(Transform parent, string name, string text, float size, Color color,
             TextAlignmentOptions align = TextAlignmentOptions.Center)
         {
             TextMeshProUGUI t = Text(parent, name, text, size, color, align);
+            t.font = HeadingFont;
             if (OutlineMaterial != null) t.fontSharedMaterial = OutlineMaterial;
             return t;
         }
@@ -335,7 +398,7 @@ namespace SignalLost
         public static Button Button(Transform parent, string name, string label, float fontSize, Action onClick,
             Color? fill = null, Color? border = null, Color? textColor = null)
         {
-            Image bg = Panel(parent, name, fill ?? new Color(0.07f, 0.11f, 0.24f, 0.95f), border ?? Palette.Cyan, true);
+            Image bg = Panel(parent, name, fill ?? Palette.Raised, border, true);
             Button b = bg.gameObject.AddComponent<Button>();
             b.targetGraphic = bg;
             ColorBlock cb = b.colors;
@@ -360,7 +423,7 @@ namespace SignalLost
                 t.overflowMode = TextOverflowModes.Overflow;
                 // Shrink long labels to fit instead of cutting them off.
                 t.enableAutoSizing = true;
-                t.fontSizeMax = fontSize;
+                t.fontSizeMax = Size(fontSize);
                 t.fontSizeMin = Mathf.Max(10f, fontSize * 0.55f);
             }
             return b;
@@ -369,7 +432,7 @@ namespace SignalLost
         public static Button IconButton(Transform parent, string name, string icon, float size, Action onClick, Color iconColor)
         {
             Button b = Button(parent, name, null, 0f, onClick);
-            Image ic = Image(b.transform, "Icon", UISprites.Icon(icon), iconColor, false);
+            Image ic = Image(b.transform, "Icon", UISprites.Icon(icon), UISprites.IconTint(icon, iconColor), false);
             Place(ic.rectTransform, Center, Center, Vector2.zero, new Vector2(size * 0.62f, size * 0.62f));
             return b;
         }
@@ -377,9 +440,8 @@ namespace SignalLost
         /// <summary>A filled progress bar. Returns the background; fill is the out param.</summary>
         public static Image Bar(Transform parent, string name, Color fillColor, out Image fill, bool vertical = false)
         {
-            Image bg = Image(parent, name, UISprites.RoundedSmallFill, new Color(0.02f, 0.04f, 0.1f, 0.9f), false);
-            bg.pixelsPerUnitMultiplier = 1f;
-            Image border = Image(bg.transform, "Border", UISprites.RoundedBorder, Palette.WithAlpha(Palette.Cyan, 0.6f), false);
+            Image bg = Image(parent, name, UISprites.PlateSmall, Palette.Well, false);
+            Image border = Image(bg.transform, "Border", UISprites.PlateBorder, Palette.Line, false);
             border.pixelsPerUnitMultiplier = 2.4f;
             UIContrast.Tag(border, UIContrast.Role.Border);
             Stretch(border.rectTransform, -2f, -2f, -2f, -2f);
@@ -394,7 +456,7 @@ namespace SignalLost
 
         public static Image Icon(Transform parent, string iconId, Color color, float size)
         {
-            Image img = Image(parent, "Icon_" + iconId, UISprites.Icon(iconId), color, false);
+            Image img = Image(parent, "Icon_" + iconId, UISprites.Icon(iconId), UISprites.IconTint(iconId, color), false);
             img.rectTransform.sizeDelta = new Vector2(size, size);
             img.preserveAspect = true;
             return img;

@@ -64,11 +64,11 @@ namespace SignalLost
             UIFactory.Place(bottomBar, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, -BarHeight), new Vector2(4000f, BarHeight));
 
             lineBox = UIFactory.Place(UIFactory.Rect("Line", root), UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, 22f), new Vector2(1300f, 110f));
-            Image frame = UIFactory.Image(lineBox, "PortraitFrame", UISprites.Circle, new Color(0.1f, 0.16f, 0.32f, 1f), false);
+            Image frame = UIFactory.Image(lineBox, "PortraitFrame", UISprites.Circle, Palette.Raised, false);
             UIFactory.Place(frame.rectTransform, UIFactory.MidLeft, UIFactory.MidLeft, new Vector2(0f, 0f), new Vector2(96f, 96f));
             portrait = UIFactory.Image(frame.transform, "Portrait", UISprites.Portrait("hale"), Color.white, false);
             UIFactory.Stretch(portrait.rectTransform, 6f, 6f, 6f, 6f);
-            speakerText = UIFactory.Text(lineBox, "Speaker", "", 22f, Palette.Cyan, TextAlignmentOptions.Left);
+            speakerText = UIFactory.Text(lineBox, "Speaker", "", 22f, Palette.Accent, TextAlignmentOptions.Left);
             UIFactory.Place(speakerText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(118f, -6f), new Vector2(1100f, 30f));
             lineText = UIFactory.Text(lineBox, "Text", "", 32f, Color.white, TextAlignmentOptions.TopLeft);
             UIFactory.Place(lineText.rectTransform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(118f, -38f), new Vector2(1180f, 72f));
@@ -77,7 +77,7 @@ namespace SignalLost
             clickHint = UIFactory.Text(root, "ClickHint", "CLICK TO CONTINUE", 22f, Palette.TextSoft, TextAlignmentOptions.Right);
             UIFactory.Place(clickHint.rectTransform, UIFactory.BottomRight, UIFactory.BottomRight, new Vector2(-40f, 20f), new Vector2(420f, 30f));
             clickHint.gameObject.SetActive(false);
-            skipButton = UIFactory.Button(root, "Skip", "SKIP  >", 24f, Skip, new Color(0.05f, 0.07f, 0.14f, 1f), Palette.Dim, Palette.TextSoft);
+            skipButton = UIFactory.Button(root, "Skip", "SKIP  >", 24f, Skip, Palette.Raised, Palette.Dim, Palette.TextSoft);
             UIFactory.Place((RectTransform)skipButton.transform, UIFactory.TopRight, UIFactory.TopRight, new Vector2(-28f, -28f), new Vector2(150f, 54f));
         }
 

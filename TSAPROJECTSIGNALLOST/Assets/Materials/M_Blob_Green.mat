@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _EmissionStrength: 2.6
     - _Flash: 0
+    - _Mode: 0
     - _Phase: 0
     - _Rainbow: 0
     - _RimPower: 2.2

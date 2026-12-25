@@ -4,18 +4,18 @@
       "id": "intro",
       "shots": [
         {
-          "seconds": 4.6,
+          "seconds": 3.6,
           "pitch": 8,
           "yaw": -35,
           "distance": 30,
           "look_height": 4,
           "blend_seconds": 0.1,
           "speaker": "narrator",
-          "line": "Relay Station Omega: the last link in the Relay Chain, a line of stations that carries Home Base's signal out to the survey ships beyond the edge.",
+          "line": "Halcyon Station. A moon of Neptune. The farthest outpost from Earth.",
           "action": "dark"
         },
         {
-          "seconds": 3.6,
+          "seconds": 3.0,
           "pitch": 12,
           "yaw": -10,
           "distance": 20,
@@ -25,30 +25,30 @@
           "line": "One technician keeps it running. You."
         },
         {
-          "seconds": 3.8,
+          "seconds": 3.2,
           "pitch": 4,
           "yaw": 20,
           "distance": 14,
           "look_height": 5,
           "blend_seconds": 2.5,
           "speaker": "narrator",
-          "line": "03:12 station time. A burst from deep space hits the dish.",
+          "line": "03:12. A burst from deep space hits the dish.",
           "action": "flash"
         },
         {
-          "seconds": 4.2,
+          "seconds": 3.4,
           "pitch": 12,
           "yaw": 10,
           "distance": 16,
           "look_height": 3,
           "blend_seconds": 1.0,
           "speaker": "narrator",
-          "line": "The receiver overloads and spits out glowing Static: signal the burst has scrambled.",
+          "line": "The signal shatters into glowing Static.",
           "action": "flood",
           "count": 28
         },
         {
-          "seconds": 2.6,
+          "seconds": 2.0,
           "pitch": 18,
           "yaw": -8,
           "distance": 18,
@@ -57,25 +57,25 @@
           "action": "alarm"
         },
         {
-          "seconds": 5.0,
+          "seconds": 4.0,
           "pitch": 26,
           "yaw": 0,
           "distance": 22,
           "look_height": 1,
           "blend_seconds": 1.5,
           "speaker": "hale",
-          "line": "Technician, wake up. Omega is jammed. If the Relay Chain goes dark, every survey ship past the edge goes deaf.",
+          "line": "Wake up, technician. Static buried the dish. Earth can't hear us.",
           "action": "light"
         },
         {
-          "seconds": 5.6,
+          "seconds": 4.0,
           "pitch": 22,
           "yaw": 0,
           "distance": 20,
           "look_height": 0.05,
           "blend_seconds": 1.2,
           "speaker": "hale",
-          "line": "Pop the Static and its clean data bits spill out. Sweep them up, sort them, crunch them into packets I can pass on. Move."
+          "line": "Pop it. Crunch it. Get the signal to 100%."
         }
       ]
     },
@@ -94,7 +94,7 @@
           "action": "freeze_shape"
         },
         {
-          "seconds": 4.0,
+          "seconds": 3.4,
           "pitch": 30,
           "yaw": 15,
           "distance": 26,
@@ -104,35 +104,35 @@
           "line": "▲●▲  ●●  ▲"
         },
         {
-          "seconds": 4.5,
+          "seconds": 3.8,
           "pitch": 26,
           "yaw": 0,
           "distance": 22,
           "look_height": 1,
           "blend_seconds": 1.2,
           "speaker": "iva",
-          "line": "The decoder got it! First full word: HELLO. It's saying hello. To you.",
+          "line": "The decoder got a word: HELLO. It's talking to you!",
           "action": "flash"
         },
         {
-          "seconds": 4.0,
+          "seconds": 2.6,
           "pitch": 24,
           "yaw": -6,
           "distance": 21,
           "look_height": 1,
           "blend_seconds": 1.0,
           "speaker": "hale",
-          "line": "It's interference shaped like a word. Back to work, technician."
+          "line": "Interference. Back to work."
         },
         {
-          "seconds": 4.0,
+          "seconds": 3.2,
           "pitch": 24,
           "yaw": 6,
           "distance": 21,
           "look_height": 1,
           "blend_seconds": 1.0,
           "speaker": "iva",
-          "line": "Hale, it rebuilds itself every time we crunch it. It wants to be heard!"
+          "line": "It comes back because it wants to be heard!"
         },
         {
           "seconds": 3.0,
@@ -142,7 +142,7 @@
           "look_height": 0.05,
           "blend_seconds": 1.2,
           "speaker": "narrator",
-          "line": "The shape breaks apart. Soon, someone will ask you to choose a side.",
+          "line": "Soon, you must pick a side.",
           "action": "release"
         }
       ]

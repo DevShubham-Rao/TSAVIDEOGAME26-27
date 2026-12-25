@@ -1,0 +1,151 @@
+{
+  "cutscenes": [
+    {
+      "id": "intro",
+      "shots": [
+        {
+          "seconds": 3.6,
+          "pitch": 8,
+          "yaw": -35,
+          "distance": 30,
+          "look_height": 4,
+          "blend_seconds": 0.1,
+          "speaker": "narrator",
+          "line": "Halcyon Station. A moon of Neptune. The farthest outpost from Earth.",
+          "action": "dark"
+        },
+        {
+          "seconds": 3.0,
+          "pitch": 12,
+          "yaw": -10,
+          "distance": 20,
+          "look_height": 3,
+          "blend_seconds": 2.2,
+          "speaker": "narrator",
+          "line": "One technician keeps it running. You."
+        },
+        {
+          "seconds": 3.2,
+          "pitch": 4,
+          "yaw": 20,
+          "distance": 14,
+          "look_height": 5,
+          "blend_seconds": 2.5,
+          "speaker": "narrator",
+          "line": "03:12. A burst from deep space hits the dish.",
+          "action": "flash"
+        },
+        {
+          "seconds": 3.4,
+          "pitch": 12,
+          "yaw": 10,
+          "distance": 16,
+          "look_height": 3,
+          "blend_seconds": 1.0,
+          "speaker": "narrator",
+          "line": "The signal shatters into glowing Static.",
+          "action": "flood",
+          "count": 28
+        },
+        {
+          "seconds": 2.0,
+          "pitch": 18,
+          "yaw": -8,
+          "distance": 18,
+          "look_height": 2,
+          "blend_seconds": 1.2,
+          "action": "alarm"
+        },
+        {
+          "seconds": 4.0,
+          "pitch": 26,
+          "yaw": 0,
+          "distance": 22,
+          "look_height": 1,
+          "blend_seconds": 1.5,
+          "speaker": "hale",
+          "line": "Wake up, technician. Static buried the dish. Earth can't hear us.",
+          "action": "light"
+        },
+        {
+          "seconds": 4.0,
+          "pitch": 22,
+          "yaw": 0,
+          "distance": 20,
+          "look_height": 0.05,
+          "blend_seconds": 1.2,
+          "speaker": "hale",
+          "line": "Pop it. Crunch it. Get the signal to 100%."
+        }
+      ]
+    },
+    {
+      "id": "midpoint",
+      "shots": [
+        {
+          "seconds": 3.0,
+          "pitch": 14,
+          "yaw": -20,
+          "distance": 24,
+          "look_height": 3,
+          "blend_seconds": 1.2,
+          "speaker": "narrator",
+          "line": "Signal at 50%. The Static stops moving.",
+          "action": "freeze_shape"
+        },
+        {
+          "seconds": 3.4,
+          "pitch": 30,
+          "yaw": 15,
+          "distance": 26,
+          "look_height": 2,
+          "blend_seconds": 2.0,
+          "speaker": "static",
+          "line": "▲●▲  ●●  ▲"
+        },
+        {
+          "seconds": 3.8,
+          "pitch": 26,
+          "yaw": 0,
+          "distance": 22,
+          "look_height": 1,
+          "blend_seconds": 1.2,
+          "speaker": "iva",
+          "line": "The decoder got a word: HELLO. It's talking to you!",
+          "action": "flash"
+        },
+        {
+          "seconds": 2.6,
+          "pitch": 24,
+          "yaw": -6,
+          "distance": 21,
+          "look_height": 1,
+          "blend_seconds": 1.0,
+          "speaker": "hale",
+          "line": "Interference. Back to work."
+        },
+        {
+          "seconds": 3.2,
+          "pitch": 24,
+          "yaw": 6,
+          "distance": 21,
+          "look_height": 1,
+          "blend_seconds": 1.0,
+          "speaker": "iva",
+          "line": "It comes back because it wants to be heard!"
+        },
+        {
+          "seconds": 3.0,
+          "pitch": 22,
+          "yaw": 0,
+          "distance": 20,
+          "look_height": 0.05,
+          "blend_seconds": 1.2,
+          "speaker": "narrator",
+          "line": "Soon, you must pick a side.",
+          "action": "release"
+        }
+      ]
+    }
+  ]
+}

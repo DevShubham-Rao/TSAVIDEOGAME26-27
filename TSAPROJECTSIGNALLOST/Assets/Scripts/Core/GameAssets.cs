@@ -28,6 +28,10 @@ namespace SignalLost
         public Material skyboxMaterial;
         public Material glyphMaterial;
 
+        [Header("Fonts (Chakra Petch for headings and numbers, Barlow for body text; both SIL OFL)")]
+        public TMPro.TMP_FontAsset headingFont;
+        public TMPro.TMP_FontAsset bodyFont;
+
         [Header("UI text materials (TextMeshPro)")]
         public Material tmpGlowMaterial;
         public Material tmpOutlineMaterial;

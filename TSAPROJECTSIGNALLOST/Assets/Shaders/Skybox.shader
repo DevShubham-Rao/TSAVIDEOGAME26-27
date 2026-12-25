@@ -11,6 +11,7 @@ Shader "SignalLost/Skybox"
         _NebulaIntensity ("Nebula Intensity", Float) = 0.9
         _StarDensity ("Star Threshold", Range(0.9, 0.999)) = 0.965
         _StarBrightness ("Star Brightness", Float) = 3
+        [NoScaleOffset] _NebulaNoise ("Nebula Noise (baked: Tools/Bake Sky)", Cube) = "black" {}
     }
     SubShader
     {
@@ -34,6 +35,7 @@ Shader "SignalLost/Skybox"
                 float _StarDensity;
                 float _StarBrightness;
             CBUFFER_END
+            TEXTURECUBE(_NebulaNoise); SAMPLER(sampler_NebulaNoise);
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
@@ -51,30 +53,6 @@ Shader "SignalLost/Skybox"
                 p = frac(p * 0.3183099 + 0.1);
                 p *= 17.0;
                 return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
-            }
-
-            float Noise(float3 x)
-            {
-                float3 i = floor(x);
-                float3 f = frac(x);
-                f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(lerp(Hash(i + float3(0, 0, 0)), Hash(i + float3(1, 0, 0)), f.x),
-                                 lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
-                            lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x),
-                                 lerp(Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
-            }
-
-            float Fbm(float3 p)
-            {
-                float v = 0.0;
-                float a = 0.5;
-                for (int k = 0; k < 5; k++)
-                {
-                    v += a * Noise(p);
-                    p = p * 2.03 + float3(1.7, 9.2, 3.1);
-                    a *= 0.5;
-                }
-                return v;
             }
 
             float Stars(float3 d, float scale, float threshold)
@@ -96,8 +74,9 @@ Shader "SignalLost/Skybox"
                 float g = saturate(d.y * 0.5 + 0.5);
                 half3 col = lerp(_BottomColor.rgb, _TopColor.rgb, g);
 
-                float n1 = Fbm(d * 2.2 + float3(0.0, 0.0, _Time.y * 0.004));
-                float n2 = Fbm(d * 3.7 + float3(5.2, 1.3, 0.0));
+                // Two 5-octave noises, baked once: computing them per pixel was the slowest part of the frame on weak GPUs.
+                float2 noise = SAMPLE_TEXTURECUBE_LOD(_NebulaNoise, sampler_NebulaNoise, d, 0).rg;
+                float n1 = noise.x, n2 = noise.y;
                 float band = exp(-pow((d.y - 0.1 + (n1 - 0.5) * 0.6) * 2.4, 2.0));
                 float neb = smoothstep(0.45, 0.85, n1) * band;
                 half3 nebula = lerp(_NebulaA.rgb, _NebulaB.rgb, smoothstep(0.35, 0.75, n2)) * neb * _NebulaIntensity;

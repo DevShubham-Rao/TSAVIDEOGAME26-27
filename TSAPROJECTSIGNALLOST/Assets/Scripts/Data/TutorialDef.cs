@@ -19,6 +19,8 @@ namespace SignalLost
         public string text;
         /// <summary>Alternate line when Vacuum mode is Toggle.</summary>
         public string textToggle;
+        /// <summary>Alternate line for Laptop controls (no right button).</summary>
+        public string textLaptop;
         /// <summary>blob, cluster, upgrade:&lt;id&gt;, compressor, chutes, skills_button, mail_button, none.</summary>
         public string target = "none";
         public bool spotlight;

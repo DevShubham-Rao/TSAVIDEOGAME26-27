@@ -16,6 +16,12 @@ namespace SignalLost
         public string icon;
         public double baseCost = 10;
         public double growth = 1.15;
+        /// <summary>Signal Cores needed on top of the Data cost (the big upgrades).</summary>
+        public int cores;
+        /// <summary>Price tier 1 to 6. Each tier costs several times the one before it.</summary>
+        public int tier;
+        /// <summary>Echoes this node pays at dawn, once the purchase can no longer be undone.</summary>
+        public int echoes;
         public int maxLevel = 1;
 
         /// <summary>pop, sweep, station, signal (main tree) or deep (rebirth tree).</summary>
@@ -37,11 +43,15 @@ namespace SignalLost
         // Multi-effect form. If present it replaces the shorthand.
         public List<UpgradeEffect> effects;
 
-        public UnlockDef unlock = new UnlockDef();
+        /// <summary>A-or-B upgrades: buying one means picking an option. Swapping later is free on any night.</summary>
+        public List<UpgradeOption> options;
+        /// <summary>Small line under the two cards of the picker.</summary>
+        public string note;
+        public bool IsPick { get { return options != null && options.Count > 0; } }
+        /// <summary>A free pick (a new kind of Static): it opens by itself and has to be answered.</summary>
+        public bool IsFreePick { get { return IsPick && baseCost <= 0d && cores <= 0; } }
 
-        /// <summary>How the node shows "now -> next": int, meters, mult, bonus_pct, percent, seconds, level, unlock.</summary>
-        public string display = "int";
-        public string displayStat;
+        public UnlockDef unlock = new UnlockDef();
 
         private List<UpgradeEffect> cached;
 
@@ -59,16 +69,18 @@ namespace SignalLost
             }
             return cached;
         }
+    }
 
-        public string PrimaryStat
-        {
-            get
-            {
-                if (!string.IsNullOrEmpty(displayStat)) return displayStat;
-                List<UpgradeEffect> all = AllEffects();
-                return all.Count > 0 ? all[0].stat : id;
-            }
-        }
+    /// <summary>One side of an A-or-B upgrade.</summary>
+    public class UpgradeOption
+    {
+        public string id;
+        public string name;
+        public string desc;
+        public string icon;
+        /// <summary>Optional icon color (hex).</summary>
+        public string tint;
+        public List<UpgradeEffect> effects = new List<UpgradeEffect>();
     }
 
     public class UpgradeEffect
@@ -84,5 +96,14 @@ namespace SignalLost
         public int antenna;
         /// <summary>Deep Signal memory nodes: only buyable after seeing this ending.</summary>
         public string ending;
+        /// <summary>Signal Lock stages: activity counted since the node in requires[0] was bought.</summary>
+        public List<TaskDef> tasks;
+    }
+
+    public class TaskDef
+    {
+        /// <summary>bits_crunched, sorts, events, hand_pops (see SkillTree.Counter).</summary>
+        public string counter;
+        public int amount;
     }
 }

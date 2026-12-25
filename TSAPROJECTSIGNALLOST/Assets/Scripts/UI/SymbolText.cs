@@ -57,8 +57,14 @@ namespace SignalLost
                 }
                 if (c == '?')
                 {
-                    var q = UIFactory.GlowText(row, "Q", "?", size * 0.95f, Palette.Magenta);
+                    var q = UIFactory.Heading(row, "Q", "?", size * 0.95f, Palette.Magenta);
                     q.rectTransform.sizeDelta = new Vector2(size * 0.6f, size);
+                    continue;
+                }
+                if (char.IsDigit(c))
+                {
+                    var n = UIFactory.Heading(row, "N", c.ToString(), size * 0.95f, Color.white);
+                    n.rectTransform.sizeDelta = new Vector2(size * 0.6f, size);
                     continue;
                 }
                 Sprite sprite;

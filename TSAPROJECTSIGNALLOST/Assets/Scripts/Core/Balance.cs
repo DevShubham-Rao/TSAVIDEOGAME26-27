@@ -39,12 +39,17 @@ namespace SignalLost
         public IEnumerator LoadAll()
         {
             string balanceJson = null, upgradesJson = null, cutscenesJson = null, eventsJson = null, mailJson = null, tutorialJson = null;
-            yield return ReadText("balance.json", s => balanceJson = s);
-            yield return ReadText("tree.json", s => upgradesJson = s);
-            yield return ReadText("cutscenes.json", s => cutscenesJson = s);
-            yield return ReadText("events.json", s => eventsJson = s);
-            yield return ReadText("mail.json", s => mailJson = s);
-            yield return ReadText("tutorial.json", s => tutorialJson = s);
+            // All at once: on a website each file is a separate trip to the server.
+            Coroutine[] reads =
+            {
+                StartCoroutine(ReadText("balance.json", s => balanceJson = s)),
+                StartCoroutine(ReadText("tree.json", s => upgradesJson = s)),
+                StartCoroutine(ReadText("cutscenes.json", s => cutscenesJson = s)),
+                StartCoroutine(ReadText("events.json", s => eventsJson = s)),
+                StartCoroutine(ReadText("mail.json", s => mailJson = s)),
+                StartCoroutine(ReadText("tutorial.json", s => tutorialJson = s)),
+            };
+            foreach (Coroutine read in reads) yield return read;
 
             Data = SafeParse(balanceJson, new BalanceData());
             Upgrades = SafeParse(upgradesJson, new List<UpgradeDef>());

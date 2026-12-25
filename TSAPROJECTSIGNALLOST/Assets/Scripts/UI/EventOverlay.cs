@@ -26,6 +26,11 @@ namespace SignalLost
         private Image timerFill;
         private TextMeshProUGUI timerText;
         private TextMeshProUGUI stampText;
+        private TextMeshProUGUI stampSub;
+        private Image stampBack;
+        private TextMeshProUGUI skillText;
+        private readonly List<Image> choices = new List<Image>();
+        private WaveGraphic waveGoal, waveMine;
         private TextMeshProUGUI warningText;
         private RectTransform widgets;
         private RectTransform oxygen;
@@ -72,22 +77,25 @@ namespace SignalLost
             UIFactory.Stretch(flash.rectTransform);
 
             top = UIFactory.Place(UIFactory.Rect("Top", root), UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -200f), new Vector2(1000f, 220f));
-            titleText = UIFactory.GlowText(top, "Title", "", 64f, Color.white);
+            // One dark plate behind the whole puzzle header, so it reads over the station.
+            Image plate = UIFactory.Panel(top, "Plate", Palette.WithAlpha(Palette.Ink, 0.82f), null, false);
+            UIFactory.Place(plate.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, 8f), new Vector2(820f, 268f));
+            titleText = UIFactory.Heading(top, "Title", "", 64f, Color.white);
             UIFactory.Place(titleText.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, Vector2.zero, new Vector2(1000f, 76f));
             Image bar = UIFactory.Bar(top, "Timer", Palette.Orange, out timerFill);
-            UIFactory.Place(bar.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -82f), new Vector2(940f, 34f));
+            UIFactory.Place(bar.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -82f), new Vector2(760f, 34f));
             timerFill.fillAmount = 1f;
             timerText = UIFactory.OutlineText(bar.transform, "Seconds", "", 24f, Color.white);
             UIFactory.Stretch(timerText.rectTransform);
             instructionText = UIFactory.OutlineText(top, "Instructions", "", 34f, Palette.TextSoft);
             UIFactory.Place(instructionText.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -124f), new Vector2(1200f, 46f));
-            counterText = UIFactory.OutlineText(top, "Counter", "", 40f, Palette.Cyan);
+            counterText = UIFactory.OutlineText(top, "Counter", "", 40f, Palette.Accent);
             UIFactory.Place(counterText.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -170f), new Vector2(800f, 50f));
 
             widgets = UIFactory.Rect("Widgets", root);
             UIFactory.Stretch(widgets);
 
-            oxygen = UIFactory.Place(UIFactory.Rect("Oxygen", root), UIFactory.MidRight, UIFactory.MidRight, new Vector2(-660f, 0f), new Vector2(90f, 440f));
+            oxygen = UIFactory.Place(UIFactory.Rect("Oxygen", root), UIFactory.MidRight, UIFactory.MidRight, new Vector2(-440f, 0f), new Vector2(90f, 440f));
             Image obar = UIFactory.Bar(oxygen, "Bar", Palette.Blue, out oxygenFill, true);
             UIFactory.Place(obar.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -20f), new Vector2(48f, 380f));
             TextMeshProUGUI ol = UIFactory.OutlineText(oxygen, "Label", "O2", 34f, Palette.Blue);
@@ -101,6 +109,16 @@ namespace SignalLost
             UIFactory.Place(stampText.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 40f), new Vector2(1600f, 220f));
             stampText.enableWordWrapping = false;
             stampText.gameObject.SetActive(false);
+            stampBack = UIFactory.Panel(root, "StampBack", Palette.WithAlpha(Palette.Ink, 0.9f), null, false);
+            UIFactory.Place(stampBack.rectTransform, UIFactory.Center, UIFactory.TopCenter, new Vector2(0f, -46f), new Vector2(1300f, 176f));
+            stampBack.gameObject.SetActive(false);
+            stampSub = UIFactory.OutlineText(root, "StampSub", "", 44f, Color.white);
+            UIFactory.Place(stampSub.rectTransform, UIFactory.Center, UIFactory.TopCenter, new Vector2(0f, -60f), new Vector2(1240f, 200f));
+            stampSub.alignment = TextAlignmentOptions.Top;
+            stampSub.enableWordWrapping = true;
+            stampSub.gameObject.SetActive(false);
+            skillText = UIFactory.OutlineText(top, "Skill", "", 24f, Palette.Green);
+            UIFactory.Place(skillText.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -218f), new Vector2(900f, 32f));
         }
 
         // ---------------- lifecycle ----------------
@@ -118,6 +136,9 @@ namespace SignalLost
             timerFill.fillAmount = 1f;
             timerText.text = "";
             stampText.gameObject.SetActive(false);
+            stampSub.gameObject.SetActive(false);
+            stampBack.gameObject.SetActive(false);
+            skillText.text = "";
             Juice.Run(Juice.Tween(0.3f, k => vignette.color = new Color(0f, 0f, 0.03f, 0.85f * k)));
         }
 
@@ -172,8 +193,111 @@ namespace SignalLost
             stampText.text = text;
             stampText.color = color;
             Juice.StampIn(stampText.transform, 0.4f);
+            instructionText.text = counterText.text = skillText.text = ""; // only the result matters now
             ClearWidgets();
             if (text == "SOLVED!") VFXPlayer.ConfettiScreen(80);
+        }
+
+        /// <summary>What the solve paid, and the first time a short real-world fact, under the stamp.</summary>
+        public void StampSub(string text)
+        {
+            stampSub.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            stampSub.text = text;
+            stampBack.gameObject.SetActive(text != null && text.Contains("\n")); // only behind a fact, which needs reading
+            Juice.StampIn(stampSub.transform, 0.35f);
+        }
+
+        /// <summary>Shows how the matching skill branch is helping with this puzzle.</summary>
+        public void SetSkill(string branch)
+        {
+            if (string.IsNullOrEmpty(branch)) { skillText.text = ""; return; }
+            int lv = GameStats.SkillLevel(branch);
+            skillText.color = Palette.Accent;
+            skillText.text = lv == 0 ? "" : branch.ToUpperInvariant() + " SKILL " + lv + ":  +" + Mathf.RoundToInt(GameStats.SkillTimeBonus(branch) * 100f) + "% TIME";
+        }
+
+        // ---------------- decode ----------------
+
+        /// <summary>The short code on top, the possible full messages as big buttons below.</summary>
+        public void ShowDecode(string code, List<string> options, Action<int> onPick)
+        {
+            foreach (Transform c in widgets) Destroy(c.gameObject);
+            choices.Clear();
+            Image card = UIFactory.Panel(widgets, "Code", Palette.Panel, Palette.Magenta, false);
+            UIFactory.Place(card.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 6f), new Vector2(720f, 126f));
+            SymbolText.Build(card.transform, code, 76f);
+            Juice.StampIn(card.transform, 0.25f);
+            for (int i = 0; i < options.Count; i++)
+            {
+                int index = i;
+                Button b = UIFactory.Button(widgets, "Choice" + i, null, 0f, () => onPick(index), Palette.Raised, null);
+                RectTransform rt = (RectTransform)b.transform;
+                UIFactory.Place(rt, UIFactory.Center, UIFactory.Center, new Vector2(0f, -120f - i * 110f), new Vector2(720f, 98f));
+                SymbolText.Build(rt, options[i], 58f);
+                choices.Add(b.GetComponent<Image>());
+            }
+        }
+
+        public void MarkChoice(int i, Color c)
+        {
+            if (i < 0 || i >= choices.Count || choices[i] == null) return;
+            choices[i].color = Color.Lerp(Color.black, c, 0.6f);
+            Juice.PunchScale(choices[i].transform, 1.06f, 0.2f);
+        }
+
+        // ---------------- tune ----------------
+
+        public void CreateWaves(Action<int> height, Action<int> frequency)
+        {
+            Image card = UIFactory.Panel(widgets, "Scope", Palette.Panel, null, false);
+            UIFactory.Place(card.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -88f), new Vector2(960f, 300f));
+            card.gameObject.AddComponent<RectMask2D>();
+            Image mid = UIFactory.Image(card.transform, "Axis", UISprites.Square, new Color(1f, 1f, 1f, 0.1f), false);
+            UIFactory.Place(mid.rectTransform, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(940f, 2f));
+            waveGoal = Wave(card.transform, "Signal", Palette.WithAlpha(Palette.Magenta, 0.5f), 30f);
+            waveMine = Wave(card.transform, "Dish", Palette.Cyan, 9f);
+            TextMeshProUGUI key = UIFactory.OutlineText(card.transform, "Key", "<color=#FF4BE1>THE SIGNAL</color>     <color=#3BF0FF>YOUR DISH</color>", 22f, Color.white);
+            UIFactory.Place(key.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -8f), new Vector2(700f, 30f));
+            Knob("HEIGHT", -260f, height);
+            Knob("WAVES", 260f, frequency);
+        }
+
+        private WaveGraphic Wave(Transform parent, string name, Color c, float thick)
+        {
+            RectTransform rt = UIFactory.Rect(name, parent);
+            UIFactory.Place(rt, UIFactory.Center, UIFactory.Center, new Vector2(0f, -10f), new Vector2(940f, 240f));
+            WaveGraphic w = rt.gameObject.AddComponent<WaveGraphic>();
+            w.color = c;
+            w.Thickness = thick;
+            w.raycastTarget = false;
+            return w;
+        }
+
+        private void Knob(string label, float x, Action<int> turn)
+        {
+            TextMeshProUGUI t = UIFactory.OutlineText(widgets, label, label, 34f, Color.white);
+            UIFactory.Place(t.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(x, -300f), new Vector2(170f, 50f));
+            foreach (int d in new[] { -1, 1 })
+            {
+                int dir = d;
+                Button b = UIFactory.Button(widgets, label + (d < 0 ? "Down" : "Up"), d < 0 ? "-" : "+", 60f, () => turn(dir), Palette.Raised, null);
+                UIFactory.Place((RectTransform)b.transform, UIFactory.Center, UIFactory.Center, new Vector2(x + d * 140f, -300f), new Vector2(104f, 96f));
+            }
+        }
+
+        public void SetWaves(float amp, float freq, float goalAmp, float goalFreq)
+        {
+            if (waveMine == null) return;
+            waveMine.color = Palette.Cyan;
+            waveMine.Set(amp, freq, false);
+            waveGoal.Set(goalAmp, goalFreq, false);
+        }
+
+        public void WavesLocked()
+        {
+            if (waveMine == null) return;
+            waveMine.color = Palette.Green;
+            Juice.PunchScale(waveMine.transform.parent, 1.04f, 0.25f);
         }
 
         public void EdgePulse(Color c, bool on)
@@ -206,6 +330,8 @@ namespace SignalLost
             nodeColors.Clear();
             worldButtons.Clear();
             shieldButton = null;
+            choices.Clear();
+            waveGoal = waveMine = null;
         }
 
         public void CreateShieldButton(Action onPress)
@@ -248,7 +374,7 @@ namespace SignalLost
                 int index = i;
                 float a = Mathf.PI * 0.5f - i * Mathf.PI * 2f / count;
                 Vector2 pos = new Vector2(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius - 120f);
-                Button b = UIFactory.Button(widgets, "Node" + i, null, 0f, () => onTap(index), new Color(0.05f, 0.1f, 0.2f, 1f), Palette.Cyan);
+                Button b = UIFactory.Button(widgets, "Node" + i, null, 0f, () => onTap(index), Palette.Raised, Palette.Cyan);
                 RectTransform rt = (RectTransform)b.transform;
                 UIFactory.Place(rt, UIFactory.Center, UIFactory.Center, pos, new Vector2(130f, 130f));
                 Image img = b.GetComponent<Image>();

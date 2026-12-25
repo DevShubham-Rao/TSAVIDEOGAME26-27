@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Signal Lost: First-Place Gameplan</title>
+<style>
+@page { size: Letter; margin: 0.6in 0.65in; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 26pt; margin: 0 0 4pt; color: #0b2545; }
+h2 { font-size: 15pt; color: #0b2545; border-bottom: 2px solid #13a89e; padding-bottom: 3pt; margin: 18pt 0 8pt; }
+h2, h3 { break-after: avoid; } .box { break-inside: avoid; }
+h3 { font-size: 11.5pt; color: #134074; margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt 18pt; padding: 0; } li { margin: 0 0 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.2pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #0b2545; color: #fff; text-align: left; padding: 4pt 5pt; }
+td { border-bottom: 1px solid #d5dbe3; padding: 4pt 5pt; vertical-align: top; }
+tr:nth-child(even) td { background: #f4f7fa; }
+.cover { height: 9.6in; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+.cover .tag { color: #13a89e; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 10pt; }
+.cover .sub { font-size: 13pt; color: #4a5562; margin-bottom: 18pt; }
+.box { border-left: 4px solid #13a89e; background: #eef8f7; padding: 8pt 10pt; margin: 8pt 0; }
+.warn { border-left-color: #d1495b; background: #fbeef0; }
+.gold { border-left-color: #e0a100; background: #fdf6e3; }
+.brk { page-break-before: always; }
+.small { font-size: 8.8pt; color: #4a5562; }
+.k { font-weight: 700; color: #0b2545; }
+.pill { display: inline-block; background: #0b2545; color: #fff; border-radius: 9px; padding: 0 6pt; font-size: 8.5pt; }
+</style></head><body>
+
+<div class="cover">
+  <div class="tag">TSA High School Video Game Design · 2027 &amp; 2028</div>
+  <h1>Signal Lost: First-Place Gameplan</h1>
+  <div class="sub">How to turn <i>Static Sweeper</i> into a puzzle-driven deep-space RPG that wins at State and Nationals, using what is working in 2026's breakout incremental games.</div>
+  <div class="box"><span class="k">The plan in one sentence.</span> Keep the satisfying station-cleaning loop the hit games proved players love, but make <b>decoding the Signal through puzzles</b> the only way forward, with <b>three character stats</b>, an <b>Operator Rank</b> and <b>stat-checked dialogue</b> visible inside the first three sectors, and ship it as a <b>browser link that loads on a school Chromebook</b>.</div>
+  <p class="small">Prepared December 2026. Sources are listed at the end. Dates for State are set by each state; confirm yours with your advisor and work the schedule back from it.</p>
+</div>
+
+<h2>1. The verdict on one page</h2>
+<table>
+<tr><th style="width:26%">Question</th><th>Answer</th></tr>
+<tr><td class="k">Can the current game win?</td><td>Not as it is. Two problems stop it before quality matters: (1) it is a Windows <code>.exe</code>, and the rules say an entry that needs an .exe "will not be judged", so the go/no-go check scores it 0; (2) progress comes from earning Data and buying upgrades, and the theme requires <b>puzzle-solving to be the primary progression</b> plus RPG elements the player <i>uses</i>.</td></tr>
+<tr><td class="k">Rebuild or overhaul?</td><td><b>Overhaul.</b> The engine, art, audio, story cast, mail system, JSON data and playtest bot are real strengths. Keep the top-down station; change the progression spine.</td></tr>
+<tr><td class="k">What the trend research says</td><td>2026's incremental hits (Berry Bury Berry, Shred a Billion, Quadrillion Carrots, SCRAPSCRAP, Find the Needle) share six things: one <b>tactile verb</b>, one <b>giant readable goal</b>, <b>zones you unlock in order</b>, <b>helper robots</b>, a <b>mystery with secrets and endings</b>, and a <b>short, finishable run</b>. Signal Lost already has four of these. Add the other two and point all six at puzzles.</td></tr>
+<tr><td class="k">The single biggest change</td><td>The Antenna (your level) goes up <b>only by solving a Signal Lock puzzle</b>. Crunched Data Cubes become the <b>puzzle pieces</b>. Earning still matters, but now it feeds the puzzles.</td></tr>
+<tr><td class="k">The single biggest risk</td><td>A black screen on a judge's laptop. Get a WebGL build on itch.io and test it on a cheap Chromebook <b>before</b> adding any feature.</td></tr>
+<tr><td class="k">Where the extra points are</td><td>Up to 10 bonus points for "exemplary educational and social value". Build the puzzles on <b>real signal science</b> (frequency, binary, Morse, logic gates, noise filtering) and add a codex of true facts. That one feature covers theme fit, Creativity, Technical Skill and the bonus.</td></tr>
+</table>
+
+<h3>How the points are scored (180 total)</h3>
+<table>
+<tr><th>Section</th><th>Points</th><th>What wins it</th></tr>
+<tr><td>Game design (first 3 levels)</td><td>70</td><td>Creativity ×2, Technical ×2, Appeal ×2, Story/Flow ×1. All judged on <b>levels 1–3 only</b>.</td></tr>
+<tr><td>Video + portfolio</td><td>50</td><td>Demo video under 5:00 (tutorial, one level played, code/engine shown), portfolio in the exact order, a <b>hand-drawn</b> storyboard, and an honest AI reflection.</td></tr>
+<tr><td>Semifinal</td><td>60</td><td>5-minute talk plus 10-minute interview on your own <b>battery device, no internet</b>. Two team members present; both should speak.</td></tr>
+<tr><td>Bonus</td><td>+10</td><td>Unique features or exemplary educational and social value.</td></tr>
+<tr><td>Deductions</td><td>−5 / −5 / −20%</td><td>Game under 3 minutes; video over 5:00; rule violations (weapons or violence, no license for others' work, identifying info in the video).</td></tr>
+</table>
+
+<h2 class="brk">2. What 2026's incremental hits are doing</h2>
+<table>
+<tr><th style="width:17%">Game</th><th style="width:43%">What it does</th><th>The lesson for us</th></tr>
+<tr><td class="k">Berry Bury Berry</td><td>First-person incremental: grow berries and drop them down an "ominous hole" for coins and upgrades, with sentient Berry Buddies helping. About 4.5 hours long. Secrets, puzzles and collectibles lead to <b>multiple endings</b>. One of Steam's biggest 2026 successes.</td><td>A <b>mystery object</b> turns a simple loop into a story people talk about. For us, the Signal is that hole. Put secrets and endings behind puzzles, not prices.</td></tr>
+<tr><td class="k">Shred a Billion</td><td>Shred one billion banknotes in a vault with <b>five levels</b>; deeper levels hold higher-value bills. Drone automation, co-op, 100 achievements. The free demo covers about the first 30–40 minutes.</td><td>A <b>giant goal anyone understands in one second</b> ("a billion") and <b>discrete levels</b> that get richer. That matches the rubric's "play to the 3rd level" exactly.</td></tr>
+<tr><td class="k">Quadrillion Carrots</td><td>Pull carrots by hand across <b>six zones from a hub</b>. Clearing half a zone earns a <b>key</b> to the next. Fully clearing a zone makes its bonus active everywhere. Plucker, Collector and Hauler robots. "Living" carrots run away, and catching them opens shortcuts.</td><td><b>Keys, not cash, open zones.</b> Each zone grants a permanent perk. Hazards are puzzles to outthink, not enemies to fight, so the pattern stays non-violent.</td></tr>
+<tr><td class="k">SCRAPSCRAP</td><td>A little robot cleans a planet buried in human waste. Scrap is <b>compressed into cubes</b> that pay for 100+ upgrades. Overwhelmingly Positive, with a peak of 4,600+ concurrent players (Dec 2026).</td><td><b>This is very close to our Pop → Sweep → Crunch.</b> It proves the loop is fun. It also means judges may have seen it, so we must be visibly different: our cubes become <b>puzzle pieces that decode a message</b>.</td></tr>
+<tr><td class="k">Find the Needle</td><td>Incremental plus automation: search hay by hand, then build production lines. The catch is that success brings <b>a bigger haystack</b>. The open question "what happens when you find every needle?" is the hook. (Several games share this name; this is the Needless Games one.)</td><td><b>Escalation with a question at the end.</b> As the Signal gets clearer, the Static grows, and the player wants to know what is talking.</td></tr>
+</table>
+<div class="box"><span class="k">Market trend.</span> Trackers count hundreds of new idle and incremental games in 2026, and one trend report found these games gained 358% more wishlists on average over 90 days. Players love short, finishable runs with one clear verb. <b>The catch:</b> so many look alike that "another clicker" will not impress an expert judge. Our difference has to be the puzzles, the stats and the story.</div>
+
+<h3>The six patterns, and how Signal Lost uses each</h3>
+<table>
+<tr><th style="width:20%">Pattern</th><th style="width:22%">Already in Signal Lost?</th><th>Overhaul</th><th style="width:20%">Rubric line it earns</th></tr>
+<tr><td>One tactile verb</td><td>Yes: Pop, Sweep, Sort, Crunch</td><td>Keep it and make it one-click. Crunch makes <b>Data Cubes</b> in signal colors.</td><td>Overall Appeal ×2</td></tr>
+<tr><td>Giant readable goal</td><td>No</td><td>A big on-screen meter: <b>"Signal decoded: 0% → 100%"</b>, plus a fun station counter ("Static cleared: 1,204,551").</td><td>Story/Flow, Appeal</td></tr>
+<tr><td>Zones unlocked in order</td><td>Partly (days, Antenna)</td><td><b>Five Sectors</b> of the relay array, opened by a Signal Lock puzzle key. Each Sector's perk applies everywhere.</td><td>"Flows smoothly level to level"</td></tr>
+<tr><td>Helper robots</td><td>Yes (drones)</td><td>Drones become named <b>crew bots</b> with one line of personality each. Automation is a stat reward.</td><td>Creativity ×2</td></tr>
+<tr><td>Mystery, secrets, endings</td><td>Yes (3 endings, HELLO twist)</td><td>Move HELLO into Sector 2. Add one <b>hidden 4th ending</b> reachable only through optional puzzles.</td><td>Storyline, Bonus</td></tr>
+<tr><td>Short, finishable run</td><td>No (12–26 days)</td><td>Full run in <b>60–90 minutes</b>. Sectors 1–3 take <b>12–15 minutes</b> for a first-time judge.</td><td>Judges reach level 3; over 3 minutes</td></tr>
+</table>
+<p class="small"><b>Skipped on purpose:</b> first-person 3D and physics piles (too heavy for a Chromebook in WebGL); online co-op (networking risk, and judges play alone); the "a billion" money framing (currency must not be the progression).</p>
+
+<h2 style="page-break-before:auto">3. The overhauled game: <i>Signal Lost</i></h2>
+<div class="box"><span class="k">Pitch for judges.</span> You are the lone Operator of a dying deep-space relay. A strange Signal is buried in the Static. Clean the station, crunch the Static into Data Cubes, and use your <b>Tuning, Logic and Rapport</b> to solve the Signal Locks that bring each Sector of the array back online. Every puzzle decodes more of the message, and what it says depends on who you trusted. <b>No weapons, no combat: you survive by thinking.</b></div>
+
+<h3>The new core loop (each Sector)</h3>
+<ol>
+<li><b>Shift (2–3 min):</b> Pop, sweep and crunch Static into colored <b>Data Cubes</b>. This is the loop players already enjoy, now one-click and faster.</li>
+<li><b>Signal Lock (1–3 min):</b> slot your Data Cubes into the decoder to solve that Sector's puzzle. <b>Solving it is the only way to raise the Antenna and open the next Sector.</b></li>
+<li><b>Rank up:</b> each solve gives <b>XP → Operator Rank</b>. Each Rank gives <b>1 stat point</b> to spend.</li>
+<li><b>Night mail:</b> crew messages with replies. Some replies need a stat (<span class="pill">Rapport 2</span> "Calm her down") and change trust and the ending.</li>
+<li><b>Skill tree:</b> Data still buys quality-of-life upgrades (bigger vacuum, drones). They make shifts faster, but they <b>cannot</b> open Sectors.</li>
+</ol>
+
+<h3>RPG systems (the theme's required elements)</h3>
+<table>
+<tr><th style="width:16%">Stat</th><th style="width:40%">What it does in puzzles</th><th>What it does in dialogue and the world</th></tr>
+<tr><td class="k">Tuning</td><td>Widens the tolerance on frequency and waveform puzzles, and slows drifting signals.</td><td>Reveals hidden "ghost" frequencies, which are the path to the secret ending.</td></tr>
+<tr><td class="k">Logic</td><td>Gives one free hint per Lock, and on parity, binary and logic-gate puzzles it pre-fills a correct cell.</td><td>Unlocks "explain it" replies that win over the engineer crew member.</td></tr>
+<tr><td class="k">Rapport</td><td>Unlocks the <b>social puzzles</b>: work out what a panicking crew member needs from the clues in their messages.</td><td>Stat-checked replies, higher trust, different endings.</td></tr>
+</table>
+<p><b>Operator Rank</b> is the level shown on the HUD (Rank 1–10). A <b>character sheet</b> button shows the portrait, stats, Rank, XP bar and a "what this stat does" tooltip. <b>Branching dialogue</b> is the existing mail system with stat gates, using the existing <code>requires</code> field in <code>mail.json</code>.</p>
+
+<h3>Puzzle set (all non-violent, all teaching real signal science)</h3>
+<table>
+<tr><th style="width:20%">Puzzle</th><th style="width:45%">How it plays (one click or tap)</th><th>Real concept (codex entry)</th></tr>
+<tr><td class="k">Tune the Dish</td><td>Drag a dial until your wave lines up with the target wave, then lock it.</td><td>Frequency, wavelength, radio telescopes</td></tr>
+<tr><td class="k">Parity Grid</td><td>Place Data Cubes so every row and column has an even count of lit cells. Find the one corrupted cell.</td><td>Binary, parity bits, error correction</td></tr>
+<tr><td class="k">Morse Relay</td><td>Listen to and watch a blinking pattern, then pick the matching letters. Has a visual mode for deaf or muted players.</td><td>Morse code, encoding</td></tr>
+<tr><td class="k">Gate Path</td><td>Flip switches to route power through AND, OR and NOT gates to the antenna.</td><td>Logic gates, how computers think</td></tr>
+<tr><td class="k">Filter the Noise</td><td>Slide filters to pull the message out of the Static.</td><td>Signal-to-noise ratio, filtering</td></tr>
+<tr><td class="k">Crew Crisis (social)</td><td>Read three messages and choose the reply that meets the crew member's real need. Rapport reveals extra clues.</td><td>Communication, empathy (social value)</td></tr>
+</table>
+<p class="small">The existing timed mini-events (mash, patch, rush, sequence, swarm) stay as short optional "station alerts". Rename anything that sounds like combat ("swarm" becomes "Static surge").</p>
+
+<h3>Sector map (what judges see)</h3>
+<table>
+<tr><th>Sector</th><th>Time (first play)</th><th>New this Sector</th><th>Signal Lock</th><th>Story beat</th></tr>
+<tr><td class="k">1 · Dish</td><td>4–5 min</td><td>Pop, Sweep, Crunch tutorial, first stat point, character sheet</td><td>Tune the Dish</td><td>Hale's welcome; first strange blip</td></tr>
+<tr><td class="k">2 · Relay</td><td>4–5 min</td><td>Data Cubes as puzzle pieces, first stat-checked reply</td><td>Parity Grid</td><td><b>"HELLO"</b>: the Signal answers (moved up from Antenna 5)</td></tr>
+<tr><td class="k">3 · Core</td><td>5 min</td><td>Social puzzle, crew bots, a choice with visible consequences</td><td>Gate Path + Crew Crisis</td><td>A crew conflict; who do you trust?</td></tr>
+<tr><td>4 · Array</td><td>10–15 min</td><td>Morse, automation upgrades</td><td>Morse Relay</td><td>The message forms</td></tr>
+<tr><td>5 · Deep</td><td>15–20 min</td><td>Combination Locks</td><td>Filter + mixed</td><td>Three endings, plus a hidden 4th</td></tr>
+</table>
+<div class="box gold"><span class="k">Rule for Sectors 1–3:</span> every RPG element (stat, Rank, character sheet, stat check, branching choice), at least three puzzle types and the biggest story beat must appear <b>by the end of Sector 3</b>, because judges score only the first three levels. Show "SECTOR 1 / 2 / 3" big on screen so no judge doubts which level they are on.</div>
+
+<h2 >4. Playing it as every kind of judge</h2>
+<table>
+<tr><th style="width:18%">Judge</th><th style="width:35%">Their first 5 minutes</th><th>What we build for them</th></tr>
+<tr><td class="k">Old laptop or Chromebook</td><td>Opens the link. A slow load or black screen means a score of 0 on "Game is playable".</td><td>WebGL build under 25 MB with Gzip and decompression fallback. A loading bar. Auto "Low" quality if FPS drops. Fixed 1280×720 canvas that scales. Capped blob count. Tested on a real cheap Chromebook, and in Chrome, Edge, Firefox and Safari.</td></tr>
+<tr><td class="k">Barely plays games</td><td>Doesn't know what to click and may quit in 60 seconds.</td><td>One goal always on screen ("Crunch 10 Static → open the Lock"). Left-click only. No right-drag. A pointing arrow. Puzzles explain themselves in one line and show a demo animation. Nobody can soft-lock: after 3 failures, offer a hint.</td></tr>
+<tr><td class="k">Expert designer or developer</td><td>Asks "Is this just a clicker?" and looks for depth, polish and originality.</td><td>Progress visibly comes from puzzles, not prices. Stats change how puzzles play. Data-driven JSON content. The playtest bot and balance data are in the video. A clear answer on how this differs from SCRAPSCRAP.</td></tr>
+<tr><td class="k">Teacher or educator</td><td>Looks for "educational and social value" to give bonus points.</td><td>Every puzzle unlocks a <b>Signal Codex</b> card with a true fact (for example, how parity bits catch errors). Crew Crisis teaches communication. Mention both in the video and portfolio.</td></tr>
+<tr><td class="k">Accessibility needs</td><td>Colorblind, deaf or muted, low mobility, slow reader.</td><td>Shapes plus colors (already in). Captions and a visual Morse mode. No time limits on Signal Locks (timers only on optional alerts). Text speed and size settings. Every action works with one click or a keyboard key.</td></tr>
+<tr><td class="k">Story and art lover</td><td>Wants mood, characters and a reason to care.</td><td>Cold open in under 10 seconds (no long intro). Crew portraits. HELLO in Sector 2. Endings that reflect trust choices.</td></tr>
+<tr><td class="k">Rule-checker</td><td>Checks the timer, content rating and credits.</td><td>Over 3 minutes of play guaranteed (Sector 1 alone is 4+). ESRB E. No weapons or violence. A credits screen and portfolio listing every non-team asset with its license.</td></tr>
+<tr><td class="k">Tries to break it</td><td>Spams clicks, alt-tabs, refreshes.</td><td>Autosave every Sector. Refresh resumes the run. Click spam is harmless. A "Skip to Sector 3" judge menu on the title screen (optional, clearly labeled) so a judge short on time can still see level 3.</td></tr>
+</table>
+
+<h2 >5. Keep, change, cut</h2>
+<table style="break-inside:avoid">
+<tr><th style="width:33%">Keep</th><th style="width:34%">Change</th><th>Cut or hide</th></tr>
+<tr><td>Station setting, the Static, procedural art and audio, shader, juice<br>Mail system, cast, trust, 3 endings<br>Data-driven JSON content<br>Colorblind shapes<br>Playtest bot (it becomes evidence of technical skill)</td><td>Antenna: puzzle-gated, not bought<br>Crunch makes Data Cubes (puzzle pieces)<br>Days become Sectors 1–5; the full run is 60–90 min<br>HELLO moves to Sector 2<br>Drones become named crew bots<br>Right-click hold becomes left-click only<br>Mini-event names stay non-violent</td><td>Rebirth (Echoes / Deep Signal): hide it until after the ending<br>Late skill-tree nodes judges never reach<br>Debug menu in the web build<br>Any long unskippable intro<br>Windows .exe as the entry (keep it only as an offline backup)</td></tr>
+</table>
+
+<h2>6. Build order and schedule</h2>
+<div class="box warn"><span class="k">Confirm your State deadline first.</span> State conferences usually come before the national mid-May submission, and some states want entries weeks earlier. The dates below assume a State deadline in mid-March 2027. If yours is earlier, squeeze Phases 1–3. Never skip Phase 0.</div>
+<table>
+<tr><th style="width:15%">Phase</th><th style="width:15%">Dates</th><th>Deliverable (done means done)</th></tr>
+<tr><td class="k">0 · Playable link</td><td>Dec 15 – Jan 10<br><span class="small">(winter break inside)</span></td><td>The current game in WebGL on itch.io (public, no password). Loads in under 20 seconds on a cheap Chromebook, and works in Chrome, Edge, Firefox and Safari. Left-click-only controls.</td></tr>
+<tr><td class="k">1 · Spine</td><td>Jan 11 – Jan 31</td><td>Sectors 1–3, Signal Lock gating, Data Cubes, Tune the Dish plus Parity Grid, XP and Rank, 3 stats, character sheet.</td></tr>
+<tr><td class="k">2 · Choices</td><td>Feb 1 – Feb 14</td><td>Stat-gated mail replies, Gate Path, Crew Crisis, HELLO moved, Signal Codex.</td></tr>
+<tr><td class="k">3 · Polish 1–3</td><td>Feb 15 – Feb 28</td><td>Onboarding arrows, hints after 3 fails, captions, low-quality mode, sound mix, playtests with 5+ people (including 2 non-gamers).</td></tr>
+<tr><td class="k">4 · State package</td><td>Mar 1 – Mar 7</td><td>Feature freeze. Demo video under 5:00, portfolio PDF, offline build for the semifinal laptop. <b>Submit a week early.</b></td></tr>
+<tr><td class="k">5 · Nationals</td><td>After State → early May</td><td>Use the judges' comments. Sectors 4–5, Morse, Filter, the hidden ending, more Codex cards. Re-test on Chromebooks. Freeze one week before mid-May.</td></tr>
+</table>
+
+<h3>Playtest checklist (each round)</h3>
+<ul>
+<li>Watch silently. Write down every place they get stuck, every useless click, and the time to reach Sector 3 (target 12–15 min).</li>
+<li>Ask "How do you level up?" A passing answer is "by solving puzzles", not "by buying stuff".</li>
+<li>Ask "Did your stats change anything?" If they didn't notice, make the effect louder.</li>
+<li>Record device, browser, load time and FPS. Fix the worst device first.</li>
+</ul>
+
+<h2>7. Video, portfolio and semifinal</h2>
+<table>
+<tr><th style="width:20%">Item</th><th>Plan</th></tr>
+<tr><td class="k">Demo video (≤ 4:30)</td><td>0:00 hook (the Signal says HELLO). 0:15 how to play with on-screen captions. 1:15 Sector 1 played through. 2:30 stats, a stat-checked reply and a puzzle up close. 3:15 Unity editor, C# scripts, JSON files and the playtest bot. 4:15 end card with the team ID only. No names or school.</td></tr>
+<tr><td class="k">Portfolio (exact order)</td><td>Title page · Purpose, audience and controls (max 2 pages) · <b>Hand-drawn</b> storyboard: one panel per Sector plus a puzzle close-up · Copyright checklist · Permission letters if needed · Resources and AI Reflection (max 4 pages: what AI did, what the team did, what you rejected and why, ethics).</td></tr>
+<tr><td class="k">Semifinal (5 + 10 min)</td><td>Run the offline build on a charged laptop with no internet. Split the talk evenly between the two presenters. Cover: inspiration (this trend research), design process (playtests changed X), technology (Unity WebGL, JSON, bot), educational value. Rehearse answers to: "Why not combat?", "How is this different from SCRAPSCRAP?", "What did AI do?", "What would you cut?"</td></tr>
+</table>
+
+<h2>8. Risks</h2>
+<table>
+<tr><th style="width:32%">Risk</th><th style="width:12%">Impact</th><th>What to do about it</th></tr>
+<tr><td>WebGL fails on a judge's device</td><td>Score 0</td><td>Phase 0 first. Test Chrome, Edge, Firefox and Safari on a low-end device. Keep effects lightweight. Add a "Low quality" toggle on the title screen.</td></tr>
+<tr><td>Judge thinks "it's just a clicker"</td><td>−20 to −30 pts</td><td>Sector gates are puzzles. Say "puzzle" and "stat" on screen in Sector 1. Show it in the video's first minute.</td></tr>
+<tr><td>Seen as a SCRAPSCRAP copy</td><td>Creativity ×2</td><td>Lead with the decoding puzzles, crew and Signal mystery. Never use similar names, robots or art. Cite influences honestly.</td></tr>
+<tr><td>Scope creep</td><td>Unfinished entry</td><td>Sectors 4–5 only after State. Freeze dates are hard.</td></tr>
+<tr><td>Puzzles too hard for non-gamers</td><td>Appeal ×2</td><td>Hint after 3 fails. Stats make puzzles easier. No fail state on Signal Locks.</td></tr>
+<tr><td>AI use poorly explained</td><td>Reflection, Knowledge</td><td>Keep an AI log from today: date, tool, what for, what you changed.</td></tr>
+</table>
+
+<h2>9. Submission checklist</h2>
+<ul style="list-style:none;margin-left:0">
+<li>☐ Game URL opens straight into the game: public, no login, no download, no .exe.</li>
+<li>☐ Plays in Chrome, Edge, Firefox and Safari, and on a Chromebook. Tested the week of submission.</li>
+<li>☐ A judge can reach Sector 3. Play lasts over 3 minutes. ESRB E, no weapons or violence.</li>
+<li>☐ In-game instructions and a controls list match the portfolio.</li>
+<li>☐ Video under 5:00 with tutorial, one level, and code and engine shown. Team ID only.</li>
+<li>☐ Portfolio PDF in the exact order, with a hand-drawn storyboard scanned clearly.</li>
+<li>☐ Every non-team asset is credited with its license.</li>
+<li>☐ Offline build and a full-battery run-through for the semifinal. Nothing changed after the deadline.</li>
+</ul>
+
+<h2 class="brk">Sources</h2>
+<ul class="small">
+<li>TSA High School Competitive Events Guide 2027 &amp; 2028, Video Game Design, including the official rating form (team's copy).</li>
+<li>Berry Bury Berry, Steam store page: store.steampowered.com/app/3370870</li>
+<li>GamesRadar, "One of the biggest Steam success stories of 2026 so far…": gamesradar.com/games/one-of-the-biggest-steam-success-stories-of-2026-so-far-is-this-usd8-game-about-throwing-berries-in-an-ominous-hole-with-3-000-overwhelmingly-positive-reviews-and-rapidly-climbing</li>
+<li>Berry Bury Berry, length and details: dekudeals.com/items/berry-bury-berry · gamebrain.co/game/berry-bury-berry · gamespew.com/2026/08/berry-bury-berry-review</li>
+<li>Shred a Billion, Steam: store.steampowered.com/app/5472090 · dlcompare guide: dlcompare.com/gaming-news/shred-a-billion-guide-tools-upgrades-how-to-shred-faster-93164</li>
+<li>Quadrillion Carrots: dekudeals.com/items/quadrillion-carrots · whisperofthehouse.com/quadrillion-carrots · tposegaming.com/quadrillion-carrots-robot</li>
+<li>SCRAPSCRAP: notebookcheck.net/WALL-E-vibes-New-6-cleanup-game-is-off-to-a-strong-start-on-Steam.1466633.0.html · automaton-media.com/articles/newsjp/20261203-482419 · gamerblurb.com/articles/scrapscrap-tips-best-upgrades-robots-and-abilities</li>
+<li>Find the Needle (Needless Games): store.steampowered.com/app/5160800 · kotaku.com/games/find-the-needle · memuplay.com/blog/?p=57464</li>
+<li>Trend data: dlcompare.com/gaming-news/bongo-cat-hits-210k-players-as-idle-games-take-over-steam · pcgamer.com/gaming-industry/steam-week-in-review-54-idle-games-released-on-steam-last-week-and-many-look-eerily-similar · appmagic.rocks/blog/idle-steam-games-2026</li>
+</ul>
+<p class="small">Influence note for the portfolio: these games inspired <i>patterns</i> (zones opened by keys, a mystery object, a big readable goal). No names, art, characters, levels or code are taken from them. Signal Lost's art, audio and code are the team's own.</p>
+</body></html>
