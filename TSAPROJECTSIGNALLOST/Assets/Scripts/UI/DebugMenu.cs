@@ -14,7 +14,8 @@ namespace SignalLost
     public class DebugMenu : MonoBehaviour
     {
         /// <summary>Flip to false to disable the menu entirely (hotkey and corner tab).</summary>
-        public const bool Enabled = true;
+        // Editor and Development builds only: judges never see the DBG tab.
+        public static bool Enabled { get { return Application.isEditor || UnityEngine.Debug.isDebugBuild; } }
 
         public static DebugMenu I { get; private set; }
 
@@ -70,7 +71,7 @@ namespace SignalLost
         {
             built = true;
             RectTransform root = rootRect;
-            Image p = UIFactory.Panel(root, "Panel", new Color(0.03f, 0.04f, 0.1f, 1f), Palette.Orange, true);
+            Image p = UIFactory.Panel(root, "Panel", Palette.Panel, Palette.Orange, true);
             panel = p.gameObject;
             UIFactory.Place(p.rectTransform, UIFactory.MidLeft, UIFactory.MidLeft, new Vector2(16f, 0f), new Vector2(560f, 900f));
 
@@ -112,7 +113,7 @@ namespace SignalLost
             }
             y = Section("SPAWN STATIC  (needs a running shift)", y);
             y = Row(y, new[] { "Red", "Blue", "Green" }, new Action[] { () => SpawnStatic(BlobColor.Red), () => SpawnStatic(BlobColor.Blue), () => SpawnStatic(BlobColor.Green) }, true);
-            y = Row(y, new[] { "GOLD", "Prism", "Spawn x10 Red" }, new Action[] { SpawnGold, () => SpawnStatic(BlobColor.Prism), () => { for (int i = 0; i < 10; i++) SpawnStatic(BlobColor.Red); } }, true);
+            y = Row(y, new[] { "GOLD", "Prism", "Spawn x10 Red" }, new Action[] { SpawnGold, () => PrismDirector.I.Arrive(), () => { for (int i = 0; i < 10; i++) SpawnStatic(BlobColor.Red); } }, true);
             y = Row(y, new[] { "Bits (red)", "Bits (blue)", "Bits (green)" }, new Action[] { () => SpawnBits(BlobColor.Red), () => SpawnBits(BlobColor.Blue), () => SpawnBits(BlobColor.Green) }, true);
             y = Section("SKILL TREE", y);
             Button[] tb = RowButtons(y, new[] { "Reveal All: OFF", "Own All Nodes" }, new Action[] { ToggleReveal, OwnAll }, false);
@@ -143,7 +144,7 @@ namespace SignalLost
             {
                 Action a = actions[i];
                 Button b = UIFactory.Button(panel.transform, "Btn", labels[i], 19f, () => { if (a != null) a(); Refresh(); },
-                    new Color(0.07f, 0.1f, 0.2f, 1f), Palette.Cyan);
+                    Palette.Raised, Palette.Cyan);
                 UIFactory.Place((RectTransform)b.transform, UIFactory.TopLeft, UIFactory.TopLeft, new Vector2(20f + i * (w + 8f), y), new Vector2(w, 46f));
                 TextMeshProUGUI lbl = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (lbl != null)

@@ -25,6 +25,9 @@ the installed version. This version (2.0.0, setup v3) rebuilds the scene once.
 To make a Windows build, use **Tools > Signal Lost > Build Windows Player**. It writes to
 `Builds/Windows/`.
 
+To make the web version, use **Tools > Signal Lost > Build Web Player**. It writes to `WebBuild/`. Upload
+everything in that folder to any web host; no server setup is needed. It cannot be opened by double-clicking.
+
 ## Controls
 
 | Action | Mouse | Keys |

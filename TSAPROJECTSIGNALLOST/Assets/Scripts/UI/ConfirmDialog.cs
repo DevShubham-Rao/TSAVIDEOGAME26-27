@@ -36,10 +36,11 @@ namespace SignalLost
             Image dim = UIFactory.Image(root, "Dim", UISprites.Square, new Color(0f, 0.01f, 0.04f, 0.8f), true);
             UIFactory.Stretch(dim.rectTransform);
             UIContrast.Tag(dim, UIContrast.Role.Backdrop);
-            Image p = UIFactory.Panel(root, "Panel", new Color(0.03f, 0.05f, 0.13f, 1f));
+            Image p = UIFactory.Panel(root, "Panel", Palette.Panel);
             panel = p.rectTransform;
             UIFactory.Place(panel, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(860f, 420f));
-            title = UIFactory.GlowText(panel, "Title", "", 50f, Color.white);
+            UIFactory.Tape(panel);
+            title = UIFactory.Heading(panel, "Title", "", 50f, Color.white);
             UIFactory.Place(title.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -28f), new Vector2(800f, 64f));
             body = UIFactory.Text(panel, "Body", "", 28f, Palette.TextSoft, TextAlignmentOptions.Center, FontStyles.Normal);
             UIFactory.Place(body.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 20f), new Vector2(760f, 120f));

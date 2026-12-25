@@ -39,7 +39,11 @@ namespace SignalLost
         public bool IsUniversal { get { return GameStats.UniversalChute && color == BlobColor.Blue; } }
         public bool IsHidden { get { return GameStats.UniversalChute && color != BlobColor.Blue; } }
 
+        /// <summary>Its color has not shown up yet: the chute stays dark and shut.</summary>
+        public bool IsLocked { get { return !GameStats.UniversalChute && !GameStats.ColorUnlocked(color); } }
+
         private Vector3 baseScale = Vector3.one;
+        private bool wasLocked;
         private float universalBlend;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -80,7 +84,7 @@ namespace SignalLost
         /// <summary>True when a point on the play plane is within this chute's catch radius.</summary>
         public bool Contains(Vector3 planePoint)
         {
-            if (IsHidden) return false;
+            if (IsHidden || IsLocked) return false;
             Vector3 d = planePoint - transform.position;
             d.y = 0f;
             return d.magnitude <= CatchRadius;
@@ -99,7 +103,7 @@ namespace SignalLost
             float bestD = float.MaxValue;
             foreach (Chute c in All)
             {
-                if (c.IsHidden) continue;
+                if (c.IsHidden || c.IsLocked) continue;
                 Vector3 sp = cam.WorldToScreenPoint(c.Mouth);
                 if (sp.z < 0f) continue;
                 float radius = Screen.height * 0.075f * (c.CatchRadius / 0.8f) * (c.IsUniversal ? 1.4f : 1f);
@@ -149,7 +153,7 @@ namespace SignalLost
                 float bestD = float.MaxValue;
                 foreach (Chute ch in All)
                 {
-                    if (ch.IsHidden) continue;
+                    if (ch.IsHidden || ch.IsLocked) continue;
                     float d = (ch.transform.position - b.Position).sqrMagnitude;
                     if (d < bestD)
                     {
@@ -189,14 +193,25 @@ namespace SignalLost
             // Universal Chute: the side chutes sink away, the middle one grows and glows every color.
             universalBlend = Mathf.MoveTowards(universalBlend, GameStats.UniversalChute ? 1f : 0f, Time.deltaTime * 1.5f);
             float targetScale = IsHidden ? Mathf.Lerp(1f, 0.001f, universalBlend) : (color == BlobColor.Blue ? 1f + 0.35f * universalBlend : 1f);
+            bool locked = IsLocked;
+            if (locked) targetScale *= 0.8f;
+            if (wasLocked && !locked && GameManager.I.State == GameState.Playing)
+            {
+                VFXPlayer.Shockwave(Mouth, 2f, Palette.ForBlob(color));
+                VFXPlayer.Pop(Mouth, Palette.ForBlob(color), 26);
+                AudioManager.Play("level_up", 1.2f, 0.5f);
+                Fed(true);
+            }
+            wasLocked = locked;
             Vector3 want = baseScale * targetScale;
             transform.localScale = Vector3.Lerp(transform.localScale, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            if (glyph != null) glyph.gameObject.SetActive(!GameStats.UniversalChute);
+            if (glyph != null) glyph.gameObject.SetActive(!GameStats.UniversalChute && !locked);
 
             if (rimRenderer == null) return;
             UnityEngine.Color c = IsUniversal ? Palette.Rainbow(Time.time * 0.25f) : Palette.ForBlob(color);
             float pulse = 1f + 0.15f * Mathf.Sin(Time.time * 3f + (int)color);
-            float intensity = 2.2f * pulse + flash * 5f + fedGlow * 1.2f;
+            if (locked) c = new UnityEngine.Color(0.09f, 0.11f, 0.17f);
+            float intensity = locked ? 0.2f : 2.2f * pulse + flash * 5f + fedGlow * 1.2f;
             if (TutorialGlow) intensity += 2.5f + 2f * Mathf.Sin(Time.unscaledTime * 6f);
             UnityEngine.Color emission = UnityEngine.Color.Lerp(c, UnityEngine.Color.white, flash * 0.5f) * intensity;
             if (wrongFlash > 0f) emission = UnityEngine.Color.Lerp(emission, new UnityEngine.Color(1f, 0.3f, 0.3f) * 2f, wrongFlash * 0.4f);
@@ -207,7 +222,7 @@ namespace SignalLost
             if (glowLight != null)
             {
                 glowLight.color = c;
-                glowLight.intensity = 1.2f + flash * 4f + fedGlow;
+                glowLight.intensity = locked ? 0f : 1.2f + flash * 4f + fedGlow;
             }
         }
     }

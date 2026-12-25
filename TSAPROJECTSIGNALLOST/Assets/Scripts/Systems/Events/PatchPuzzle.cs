@@ -21,7 +21,7 @@ namespace SignalLost
         {
             int min = (int)Def.Param("leaks_min", 3);
             int max = (int)Def.Param("leaks_max", 5);
-            count = Random.Range(min, max + 1);
+            count = Mathf.Max(2, Random.Range(min, max + 1) - Assist);
             patched = 0;
             Station st = GameManager.I.Station;
             int offset = Random.Range(0, 12);

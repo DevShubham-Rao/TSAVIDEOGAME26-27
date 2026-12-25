@@ -13,6 +13,9 @@ namespace SignalLost
     {
         [SerializeField] private Transform visual;
         [SerializeField] private Renderer bodyRenderer;
+        /// <summary>Eyes and orbiting sparks: shown on Static, hidden on Data bits.</summary>
+        [SerializeField] private GameObject[] staticParts;
+        [SerializeField] private Transform orbit;
 
         private static readonly int IdColor = Shader.PropertyToID("_BaseColor");
         private static readonly int IdEmission = Shader.PropertyToID("_EmissionStrength");
@@ -29,7 +32,7 @@ namespace SignalLost
         public bool IsPrism { get { return Color == BlobColor.Prism; } }
         public int Stability { get; private set; }
         public int MaxStability { get; private set; }
-        public double BaseValue { get; private set; }
+        public double BaseValue { get; set; }
         public BlobState State { get; private set; }
         public Drone ClaimedBy { get; set; }
         public bool EventBlob { get; set; }
@@ -47,7 +50,11 @@ namespace SignalLost
         /// <summary>A Data bit dropped by popped Static: swept up by the vacuum and sorted into a chute.</summary>
         public bool IsBit { get; private set; }
         /// <summary>Static you can click to pop.</summary>
-        public bool IsPoppable { get { return IsInteractive && !IsBit; } }
+        public bool IsPoppable { get { return IsInteractive && !IsBit && !IsPrism; } }
+        /// <summary>Pops everything near it.</summary>
+        public bool IsBurst { get; set; }
+        /// <summary>The color a Prism wants next.</summary>
+        public BlobColor Wanted { get; set; }
         /// <summary>A loose bit the vacuum (or a drone) can pick up.</summary>
         public bool IsSweepable { get { return IsInteractive && IsBit; } }
 
@@ -133,6 +140,7 @@ namespace SignalLost
             IsBit = false;
             EventBlob = false;
             NoEscape = false;
+            IsBurst = false;
             SpeedMult = 1f;
             Serial++;
             onArrive = null;
@@ -149,6 +157,13 @@ namespace SignalLost
             gameObject.layer = BlobSpawner.BlobLayer;
             if (glyph != null) glyph.SetShape(ShapeGlyph.ShapeFor(golden ? BlobColor.Gold : color));
             ApplyMaterial(0f);
+            SetStaticParts(true);
+        }
+
+        private void SetStaticParts(bool on)
+        {
+            if (staticParts == null) return;
+            foreach (GameObject g in staticParts) if (g != null) g.SetActive(on);
         }
 
         /// <summary>Configures a pooled blob as a small Data bit of a color.</summary>
@@ -156,6 +171,7 @@ namespace SignalLost
         {
             Init(type, color, false, false, Balance.B.bits.scale, 1, value, position);
             IsBit = true;
+            SetStaticParts(false);
             speed = Balance.B.bits.drift;
             bitHome = position;
         }
@@ -377,7 +393,13 @@ namespace SignalLost
             Vector3 perp = new Vector3(-dir.z, 0f, dir.x);
             Vector3 desired;
 
-            if (IsGolden)
+            if (IsPrism)
+            {
+                // The Prism never reaches the station: it wanders and waits for its colors.
+                Vector3 around = new Vector3(Mathf.Sin(age * 0.5f + phase), 0f, Mathf.Cos(age * 0.37f + phase));
+                desired = (around + BlobSpawner.I.SteerInside(pos) * 3f) * speed;
+            }
+            else if (IsGolden)
             {
                 wanderTimer -= dt;
                 if (wanderTimer <= 0f)
@@ -512,6 +534,7 @@ namespace SignalLost
             BalanceData b = Balance.B;
             hoverAmount = Mathf.MoveTowards(hoverAmount, Hover, dt * 10f);
             flash = Mathf.MoveTowards(flash, 0f, dt * 5f);
+            if (orbit != null && !IsBit) orbit.localRotation = Quaternion.Euler(18f, (Time.time * 140f + phase * 57f) % 360f, 0f);
 
             // Spawn grow-in.
             float grow = Mathf.Clamp01(age / 0.25f);
@@ -557,18 +580,20 @@ namespace SignalLost
         private void ApplyMaterial(float hover)
         {
             if (bodyRenderer == null) return;
-            UnityEngine.Color c = Color == BlobColor.Prism ? UnityEngine.Color.white : Palette.ForBlob(Color);
+            UnityEngine.Color c = Palette.ForBlob(IsPrism ? Wanted : Color);
+            if (IsBurst) c = UnityEngine.Color.Lerp(c, UnityEngine.Color.white, 0.25f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * 5f + phase)));
             bodyRenderer.GetPropertyBlock(mpb);
             mpb.SetColor(IdColor, c);
             float emission = baseEmission * (1f + Balance.B.juice.hoverEmission * hover);
             if (IsGolden) emission *= GameSettings.ReduceFlashing ? Balance.B.accessibility.goldenEmissionReduced : 1.35f;
             if (IsBit) emission *= 1.7f;
-            mpb.SetFloat(IdMode, IsBit ? 1f : 0f);
+            mpb.SetFloat(IdMode, IsBit || IsPrism ? 1f : 0f);
             mpb.SetFloat(IdEmission, emission);
             mpb.SetFloat(IdFlash, flash);
-            mpb.SetFloat(IdRainbow, IsPrism ? 1f : 0f);
+            // 0.4 = rainbow edges over the wanted color (see BlobWobble.shader).
+            mpb.SetFloat(IdRainbow, IsPrism ? 0.4f : 0f);
             mpb.SetFloat(IdPhase, phase);
-            mpb.SetFloat(IdWobble, IsMega ? 0.07f : 0.05f);
+            mpb.SetFloat(IdWobble, IsBurst ? 0.12f : (IsMega ? 0.07f : 0.05f));
             bodyRenderer.SetPropertyBlock(mpb);
         }
 

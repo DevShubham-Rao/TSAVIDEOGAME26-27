@@ -24,7 +24,7 @@ namespace SignalLost
             int min = (int)Def.Param("sequence_min", 3);
             int max = (int)Def.Param("sequence_max", 6);
             // Longer patterns as the Antenna grows, always between min and max.
-            int length = Mathf.Clamp(min + (GameStats.Antenna - Def.unlockAntenna) / 2 + Random.Range(0, 2), min, max);
+            int length = Mathf.Clamp(min + (GameStats.Antenna - Def.unlockAntenna) / 3 + Random.Range(0, 2) - Assist, min, max);
             sequence.Clear();
             int last = -1;
             for (int i = 0; i < length; i++)
@@ -38,12 +38,12 @@ namespace SignalLost
             UI.CreateNodes(nodes, OnTap);
             UI.SetInstructions("WATCH THE WIRES...");
             float step = (float)Def.Param("show_step", 0.45);
-            yield return new WaitForSeconds(0.3f);
+            yield return Wait(0.3f);
             for (int i = 0; i < sequence.Count; i++)
             {
                 UI.LightNode(sequence[i], Palette.Cyan, step * 0.8f);
                 AudioManager.Play("sort_ding", 0.8f + sequence[i] * 0.12f, 0.6f);
-                yield return new WaitForSeconds(step);
+                yield return Wait(step);
             }
 
             UI.SetInstructions(Def.instructions);

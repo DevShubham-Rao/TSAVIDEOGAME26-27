@@ -8,7 +8,7 @@ namespace SignalLost
 {
     /// <summary>
     /// Pause menu (Esc / P / pause button): freezes gameplay (Time.timeScale = 0; UI runs on unscaled time),
-    /// blurs and dims the world. Resume, Settings, Main Menu (autosaves first), Quit.
+    /// blurs and dims the world. Resume, Day Log, Settings, Main Menu (autosaves first), Quit.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -42,18 +42,20 @@ namespace SignalLost
             Image vig = UIFactory.Image(root, "Vignette", UISprites.Vignette, new Color(0f, 0f, 0.02f, 0.8f), false);
             UIFactory.Stretch(vig.rectTransform, -200f, -200f, -200f, -200f);
 
-            Image p = UIFactory.Panel(root, "Panel", new Color(0.03f, 0.05f, 0.13f, 1f));
+            Image p = UIFactory.Panel(root, "Panel", Palette.Panel);
             panel = p.rectTransform;
-            UIFactory.Place(panel, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(620f, 620f));
-            TextMeshProUGUI title = UIFactory.GlowText(panel, "Title", "PAUSED", 68f, Color.white);
+            UIFactory.Place(panel, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(620f, 700f));
+            TextMeshProUGUI title = UIFactory.Heading(panel, "Title", "PAUSED", 68f, Color.white);
+            UIFactory.Tape(panel);
             UIFactory.Place(title.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -30f), new Vector2(560f, 84f));
 
             Vector2 size = new Vector2(460f, 80f);
-            resume = Add("Resume", "RESUME", new Vector2(0f, 110f), size, Close);
-            settings = Add("Settings", "SETTINGS", new Vector2(0f, 10f), size, OpenSettings);
-            Add("MainMenu", "MAIN MENU", new Vector2(0f, -90f), size, ToMainMenu);
+            resume = UIFactory.Primary(Add("Resume", "RESUME", new Vector2(0f, 150f), size, Close));
+            Add("DayLog", "DAY LOG", new Vector2(0f, 55f), size, DayLogScreen.Open);
+            settings = Add("Settings", "SETTINGS", new Vector2(0f, -40f), size, OpenSettings);
+            Add("MainMenu", "MAIN MENU", new Vector2(0f, -135f), size, ToMainMenu);
 #if !UNITY_WEBGL
-            Add("Quit", "QUIT", new Vector2(0f, -190f), size, () => GameManager.I.QuitGame());
+            Add("Quit", "QUIT", new Vector2(0f, -230f), size, () => GameManager.I.QuitGame());
 #endif
             TextMeshProUGUI hint = UIFactory.Text(panel, "Hint", "Esc / P to resume", 20f, Palette.TextSoft);
             UIFactory.Place(hint.rectTransform, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, 18f), new Vector2(560f, 30f));
@@ -120,7 +122,7 @@ namespace SignalLost
         private void Update()
         {
             if (!open || EventSystem.current == null) return;
-            bool modal = (SettingsScreen.I != null && SettingsScreen.I.IsOpen) || (ConfirmDialog.I != null && ConfirmDialog.I.IsOpen);
+            bool modal = (SettingsScreen.I != null && SettingsScreen.I.IsOpen) || (ConfirmDialog.I != null && ConfirmDialog.I.IsOpen) || DayLogScreen.IsOpen;
             if (!modal && EventSystem.current.currentSelectedGameObject == null) EventSystem.current.SetSelectedGameObject(resume.gameObject);
         }
     }

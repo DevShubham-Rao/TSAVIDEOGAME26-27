@@ -42,6 +42,13 @@ namespace SignalLost
         public void Add(string id, double amount, float seconds, string label = null)
         {
             if (string.IsNullOrEmpty(id) || seconds <= 0f) return;
+            if (id == "all_data")
+            {
+                // Timed all-Data buffs: one at a time, at most +50%, so buffs never outweigh the tree.
+                amount = System.Math.Min(amount, 0.5d);
+                Active.RemoveAll(b => b.id == "all_data");
+                label = null;
+            }
             Active.Add(new ActiveBuff { id = id, amount = amount, remaining = seconds, total = seconds, label = label ?? Describe(id, amount) });
             EventBus.RaiseBuffsChanged();
         }

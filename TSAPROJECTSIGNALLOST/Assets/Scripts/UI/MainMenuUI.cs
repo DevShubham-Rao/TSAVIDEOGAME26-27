@@ -69,11 +69,11 @@ namespace SignalLost
             logoBase = logo.anchoredPosition;
             logoGlow = UIFactory.Image(logo, "Glow", UISprites.Glow, new Color(0.23f, 0.94f, 1f, 0.25f), false);
             UIFactory.Place(logoGlow.rectTransform, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(1500f, 460f));
-            title = UIFactory.GlowText(logo, "Title", "SIGNAL LOST", 170f, Palette.Cyan);
+            title = UIFactory.LogoText(logo, "Title", "SIGNAL LOST", 170f, Palette.Paper);
             UIFactory.Place(title.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 30f), new Vector2(1600f, 200f));
             title.enableWordWrapping = false;
             title.characterSpacing = 6f;
-            subtitle = UIFactory.OutlineText(logo, "Subtitle", "STATIC  SWEEPER", 62f, Palette.Magenta);
+            subtitle = UIFactory.OutlineText(logo, "Subtitle", "STATIC  SWEEPER", 62f, Palette.Accent);
             UIFactory.Place(subtitle.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -100f), new Vector2(1400f, 80f));
             subtitle.characterSpacing = 18f;
 
@@ -81,8 +81,9 @@ namespace SignalLost
             continueButton = AddButton(root, "Continue", "CONTINUE", new Vector2(0f, 70f), new Vector2(500f, 104f), OnContinue);
             RectTransform cl = (RectTransform)continueButton.transform.Find("Label");
             if (cl != null) cl.offsetMin = new Vector2(cl.offsetMin.x, 34f);
-            continueSub = UIFactory.Text(continueButton.transform, "Sub", "", 24f, Palette.Gold);
+            continueSub = UIFactory.Text(continueButton.transform, "Sub", "", 22f, Palette.Ink);
             UIFactory.Place(continueSub.rectTransform, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, 10f), new Vector2(480f, 32f));
+            UIFactory.Primary(continueButton);
             newGameButton = AddButton(root, "NewGame", "NEW GAME", new Vector2(0f, -45f), size, OnNewGame);
             AddButton(root, "Settings", "SETTINGS", new Vector2(0f, -140f), size, OnSettings);
             AddButton(root, "Credits", "CREDITS", new Vector2(0f, -235f), size, OpenCredits);
@@ -91,7 +92,7 @@ namespace SignalLost
 #endif
             endingsText = UIFactory.Text(root, "Endings", "", 24f, Palette.Gold, TextAlignmentOptions.Right);
             UIFactory.Place(endingsText.rectTransform, UIFactory.TopRight, UIFactory.TopRight, new Vector2(-36f, -30f), new Vector2(520f, 34f));
-            TextMeshProUGUI hint = UIFactory.Text(root, "Hint", "Left-click Static to pop it while you're here.", 22f, Palette.TextSoft);
+            TextMeshProUGUI hint = UIFactory.Text(root, "Hint", "Click Static to pop it while you're here.", 22f, Palette.TextSoft);
             UIFactory.Place(hint.rectTransform, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, 26f), new Vector2(1200f, 34f));
 
             BuildCredits(root);
@@ -109,21 +110,22 @@ namespace SignalLost
 
         private void BuildCredits(RectTransform root)
         {
-            Image p = UIFactory.Panel(root, "Credits", new Color(0.03f, 0.05f, 0.13f, 1f));
+            Image p = UIFactory.Panel(root, "Credits", Palette.Panel);
             UIFactory.Place(p.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, -60f), new Vector2(980f, 640f));
             creditsGroup = UIFactory.Group(p.gameObject);
             creditsGroup.alpha = 0f;
             creditsGroup.blocksRaycasts = false;
             creditsGroup.interactable = false;
-            TextMeshProUGUI t = UIFactory.GlowText(p.transform, "Title", "CREDITS", 56f, Color.white);
+            TextMeshProUGUI t = UIFactory.Heading(p.transform, "Title", "CREDITS", 56f, Color.white);
             UIFactory.Place(t.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -26f), new Vector2(900f, 70f));
             TextMeshProUGUI body = UIFactory.Text(p.transform, "Body",
                 "<color=#3BF0FF>SIGNAL LOST: STATIC SWEEPER</color>\n" +
-                "Made by the Relay Omega team\n\n" +
-                "<color=#AFC3E6>Engine</color>  Unity, Universal Render Pipeline\n" +
-                "<color=#AFC3E6>Text</color>  TextMeshPro, Liberation Sans\n" +
-                "<color=#AFC3E6>Sound</color>  Synthesized in code\n" +
-                "<color=#AFC3E6>Static</color>  No blobs were harmed. Only popped.\n\n" +
+                "Made by the Signal Lost team\n\n" +
+                "<color=#A9B6D3>Engine</color>  Unity, Universal Render Pipeline\n" +
+                "<color=#A9B6D3>Text</color>  TextMeshPro; Chakra Petch and Barlow fonts (SIL Open Font License)\n" +
+                "<color=#A9B6D3>3D props</color>  Kenney Space Kit (CC0), recolored\n" +
+                "<color=#A9B6D3>Sound</color>  Synthesized in code\n" +
+                "<color=#A9B6D3>Static</color>  No blobs were harmed. Only popped.\n\n" +
                 "Thanks for playing!", 30f, Color.white, TextAlignmentOptions.Center, FontStyles.Normal);
             UIFactory.Place(body.rectTransform, UIFactory.Center, UIFactory.Center, new Vector2(0f, 10f), new Vector2(900f, 400f));
             creditsBack = UIFactory.MenuButton(p.transform, "Back", "BACK", 32f, CloseCredits, new Vector2(300f, 76f));
@@ -156,6 +158,7 @@ namespace SignalLost
             endingsText.text = found > 0 ? "ENDINGS FOUND  " + found + "/" + Mathf.Max(3, Balance.I.Mail.endings.Count) : "";
             bool hasSave = GameManager.I != null && GameManager.I.HasSave;
             continueButton.gameObject.SetActive(hasSave);
+            if (!hasSave) UIFactory.Primary(newGameButton); // one main button at a time
             if (hasSave)
             {
                 continueSub.text = "Day " + (DayManager.I != null ? DayManager.I.Day : 1) + "  ·  " + NumberFormat.Format(GameManager.I.Data) + " Data";
@@ -296,7 +299,7 @@ namespace SignalLost
             logo.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 1.3f) * m.logoWobbleDegrees);
             logo.localScale = Vector3.one * (1f + 0.025f * pulse);
             bool glitch = Mathf.PerlinNoise(t * 2.3f, 0.7f) > 0.75f;
-            title.color = glitch ? Color.Lerp(Palette.Cyan, Palette.Magenta, Random.value) : Palette.Cyan;
+            title.color = glitch ? Color.Lerp(Palette.Cyan, Palette.Magenta, Random.value) : Palette.Paper;
 
             // Keep a focused button for keyboard / controller players.
             bool modal = (SettingsScreen.I != null && SettingsScreen.I.IsOpen) || (ConfirmDialog.I != null && ConfirmDialog.I.IsOpen);

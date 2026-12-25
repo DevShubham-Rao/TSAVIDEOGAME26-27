@@ -12,6 +12,8 @@ namespace SignalLost
 
         public SwarmPuzzle(EventDef def, EventOverlay ui) : base(def, ui) { }
 
+        public override bool UsesWorld { get { return true; } }
+
         public override void OnWarning()
         {
             UI.Flash(Palette.Gold, 0.5f);

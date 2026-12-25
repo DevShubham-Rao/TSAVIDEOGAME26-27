@@ -35,6 +35,8 @@ namespace SignalLost
         private Dictionary<string, double> modifiers = new Dictionary<string, double>();
         private Dictionary<string, double> pendingModifiers = new Dictionary<string, double>();
         private List<int> storedBits = new List<int>();
+        private List<int> startBits = new List<int>();
+        private int dawnEchoes;
         private bool introSeen;
         private bool midpointSeen;
         private bool resumeAtNight;
@@ -102,8 +104,8 @@ namespace SignalLost
             if (GameManager.I.State != GameState.Playing) return;
             if (deepFirst)
             {
-                // After a Rebroadcast: spend Echoes in the Deep Signal tree, then Day 1.
-                deepFirst = false;
+                // After a Rebroadcast: spend Echoes in the Deep Signal tree, then Day 1. (deepFirst stays on until
+                // Start Day 1, so quitting on this screen comes back to it.)
                 Phase = DayPhase.Night;
                 if (EndOfDayScreen.I != null) EndOfDayScreen.I.OpenDeep();
                 return;
@@ -122,7 +124,12 @@ namespace SignalLost
         {
             // Back at the main menu: Continue resumes from the last save point.
             StopAllCoroutines();
-            if (Phase == DayPhase.Night) resumeAtNight = true;
+            if (Phase == DayPhase.Night) resumeAtNight = !deepFirst;
+            else if (Phase != DayPhase.Idle)
+            {
+                GameManager.I.RewindToDayStart();
+                storedBits = new List<int>(startBits);
+            }
             Phase = DayPhase.Idle;
         }
 
@@ -139,6 +146,8 @@ namespace SignalLost
             if (gm.State != GameState.Playing) yield break;
             DayStartData = gm.Data;
             SkillTree.I.LockTonight();
+            gm.MarkDayStart();
+            startBits = new List<int>(storedBits);
             if (Vacuum.I != null) Vacuum.I.DropAll();
             BlobSpawner.I.ClearField();
             Compressor.I.ResetContents();
@@ -178,11 +187,15 @@ namespace SignalLost
                 while (!done) yield return null;
             }
 
-            Lucky = SkillTree.I.Has("lucky_shift") && UnityEngine.Random.value < Balance.B.days.luckyShiftChance;
+            gm.MarkDayStart(); // again: Head Start and the endings change the wallet above
+            Lucky = GameStats.LuckyShiftChance > 0d && UnityEngine.Random.value < GameStats.LuckyShiftChance;
+            FindNewStatic();
+            PickGoal(Report);
             ShiftLength = GameStats.ShiftSeconds;
             TimeLeft = ShiftLength;
             DayStartData = gm.Data;
             Report = new DayReport();
+            foreach (string k in NewStatic) if (k != "red") NoteUnlock(k.ToUpperInvariant() + " Static");
             lastCallToastShown = false;
             tenSecondWarning = false;
             SaveManager.I.RequestSave();
@@ -198,13 +211,84 @@ namespace SignalLost
             RestoreStoredBits();
             Phase = DayPhase.Shift;
             if (Lucky && HUD.I != null) HUD.I.Toast("LUCKY SHIFT! DOUBLE GOLD STATIC", Palette.Gold);
+            dawnEchoes = 0;
             EventBus.RaiseDayStarted(Day);
         }
 
         private string Subtitle()
         {
             int pct = Mathf.RoundToInt((float)GameStats.SignalStrength * 100f);
-            return "Signal at " + pct + "%";
+            string s = "Signal " + pct + "%  \u00b7  Win at 100%";
+            if (dawnEchoes > 0) s += "  \u00b7  <color=#B9A2FF>+" + dawnEchoes + (dawnEchoes == 1 ? " ECHO" : " ECHOES") + "</color>";
+            if (Day > 1 && NewStatic.Count > 0) s += "  \u00b7  <color=#6FE08A>NEW: " + string.Join(" + ", NewStatic).ToUpperInvariant() + "</color>";
+            return s;
+        }
+
+        /// <summary>Kinds of Static that show up for the first time today: red, blue, green, prism, gold, mega, burst.</summary>
+        public readonly List<string> NewStatic = new List<string>();
+
+        private void FindNewStatic()
+        {
+            NewStatic.Clear();
+            foreach (BlobTypeDef t in Balance.B.blobs) if (GameStats.IsUnlocked(t)) NewStatic.Add(t.color);
+            if (GameStats.GoldFound) NewStatic.Add("gold");
+            if (GameStats.MegaUnlocked) NewStatic.Add("mega");
+            if (GameStats.BurstUnlocked) NewStatic.Add("burst");
+            NewStatic.RemoveAll(k => GameManager.I.Flag("static_seen:" + k) > 0d);
+            foreach (string k in NewStatic) GameManager.I.SetFlag("static_seen:" + k, 1d);
+        }
+
+        // ---------------- daily goal ----------------
+
+        private static readonly string[] GoalKinds = { "sort", "pop", "crunch", "combo" };
+        public string GoalKind { get; private set; }
+        public int GoalTarget { get; private set; }
+
+        /// <summary>One small goal per shift, worth a Core. It asks for a bit less than you managed last shift, so it is always in reach.</summary>
+        private void PickGoal(DayReport last)
+        {
+            GoalKind = GoalKinds[(Day - 1) % GoalKinds.Length];
+            int floor = GoalKind == "sort" ? 10 : (GoalKind == "pop" ? 15 : (GoalKind == "crunch" ? 3 : 10));
+            int prev = last != null && Day > 1 ? GoalValue(last) : 0;
+            // A bigger Compressor means fewer, bigger crunches, so that goal grows slower.
+            GoalTarget = Mathf.Max(floor, Mathf.RoundToInt(prev * (GoalKind == "crunch" ? 0.6f : 0.75f)));
+            if (GoalKind == "combo") GoalTarget = Mathf.Min(GoalTarget, 40);
+        }
+
+        private int GoalValue(DayReport r)
+        {
+            switch (GoalKind)
+            {
+                case "sort": return r.bitsSorted;
+                case "pop": return r.staticPopped;
+                case "crunch": return r.crunches;
+                default: return Mathf.Max(r.bestCombo, InShiftOrLastCall && ComboTracker.I != null ? ComboTracker.I.BestToday : 0);
+            }
+        }
+
+        public int GoalProgress { get { return Mathf.Min(GoalTarget, GoalValue(Report)); } }
+
+        public string GoalText
+        {
+            get
+            {
+                switch (GoalKind)
+                {
+                    case "sort": return "SORT " + GoalTarget + " BITS";
+                    case "pop": return "POP " + GoalTarget + " STATIC";
+                    case "crunch": return "CRUNCH " + GoalTarget + " TIMES";
+                    default: return "GET A " + GoalTarget + " COMBO";
+                }
+            }
+        }
+
+        private void TickGoal()
+        {
+            if (Report.goalMet || GoalTarget <= 0 || GoalValue(Report) < GoalTarget) return;
+            if (EventDirector.I != null && EventDirector.I.Running) return; // the toast waits for the puzzle to end
+            Report.goalMet = true;
+            AwardCores(1, "DAILY GOAL!  +1 SIGNAL CORE");
+            AudioManager.Play("level_up", 1.1f, 0.6f);
         }
 
         private string BriefingLine()
@@ -229,6 +313,7 @@ namespace SignalLost
                     AudioManager.Play("alarm", 1.4f, 0.35f);
                 }
                 TickAutomation(dt);
+                TickGoal();
                 if (TimeLeft <= 0f)
                 {
                     TimeLeft = 0f;
@@ -238,6 +323,7 @@ namespace SignalLost
             else if (Phase == DayPhase.LastCall)
             {
                 TickAutomation(dt);
+                TickGoal();
             }
         }
 
@@ -272,6 +358,8 @@ namespace SignalLost
         private void EnterNight()
         {
             StoreOrLoseBits();
+            TickGoal(); // the last crunch may have finished it
+            AwardCores(GameStats.ShiftCores, null);
             BlobSpawner.I.ClearField();
             // Today's timed buffs end with the shift; buffs from tonight's mail run tomorrow.
             if (BuffSystem.I != null) BuffSystem.I.ClearAll();
@@ -280,6 +368,29 @@ namespace SignalLost
             EventBus.RaiseDayEnded(Day);
             SaveManager.I.SaveNow();
             if (EndOfDayScreen.I != null) EndOfDayScreen.I.Open(Report, false);
+        }
+
+        /// <summary>Gives Signal Cores and counts them in today's report. A toast shows when it happens mid-shift.</summary>
+        public void AwardCores(int n, string toast)
+        {
+            if (n <= 0 || GameManager.I == null) return;
+            GameManager.I.AddCores(n);
+            Report.coresEarned += n;
+            if (toast != null && HUD.I != null) HUD.I.Toast(toast, Palette.Cyan);
+        }
+
+        /// <summary>Counts a Prism Core in today's report.</summary>
+        public void AwardPrismCores(int n)
+        {
+            if (n <= 0) return;
+            GameManager.I.AddPrismCores(n);
+            Report.prismCores += n;
+        }
+
+        /// <summary>Something new for today's Day Log entry.</summary>
+        public void NoteUnlock(string what)
+        {
+            if (!Report.unlocks.Contains(what)) Report.unlocks.Add(what);
         }
 
         // ---------------- debug menu hooks ----------------
@@ -319,11 +430,15 @@ namespace SignalLost
             storedBits.Clear();
             for (int i = 0; i < 5; i++) storedBits.Add(0);
             int lost = 0;
-            bool keep = GameStats.NightStorage;
+            int total = 0;
+            foreach (Blob b in BlobSpawner.I.Active) if (b.IsBit && b.State != BlobState.Compressed) total++;
+            // Night Storage keeps a share of the loose bits, up to its cap.
+            int keepMax = GameStats.NightStorage ? Mathf.Min(GameStats.NightStorageCap, Mathf.CeilToInt((float)(total * GameStats.NightStorageShare))) : 0;
+            int kept = 0;
             foreach (Blob b in BlobSpawner.I.Active)
             {
                 if (!b.IsBit || b.State == BlobState.Compressed) continue;
-                if (keep) storedBits[Mathf.Clamp((int)b.Color, 0, 4)]++;
+                if (kept < keepMax) { storedBits[Mathf.Clamp((int)b.Color, 0, 4)]++; kept++; }
                 else lost++;
             }
             Report.bitsLost = lost;
@@ -348,6 +463,10 @@ namespace SignalLost
         public void StartNextDay()
         {
             if (Phase != DayPhase.Night) return;
+            // Dawn: tonight's purchases are final. The Day Log is written and Antennas pay their Echoes, once.
+            DayLog.Commit();
+            dawnEchoes = SkillTree.I.TonightEchoes;
+            if (dawnEchoes > 0) GameManager.I.AddEchoes(dawnEchoes);
             Day++;
             modifiers = pendingModifiers;
             pendingModifiers = new Dictionary<string, double>();
@@ -360,6 +479,7 @@ namespace SignalLost
         /// <summary>After a Rebroadcast the Deep Signal screen ends with "Start Day 1".</summary>
         public void StartFirstDay()
         {
+            deepFirst = false;
             Phase = DayPhase.Idle;
             BeginDay();
         }
@@ -388,7 +508,7 @@ namespace SignalLost
             if (GameStats.MagnetPulse)
             {
                 magnetTimer += dt;
-                if (magnetTimer >= Balance.B.days.magnetPulseInterval)
+                if (magnetTimer >= GameStats.MagnetPulseInterval)
                 {
                     magnetTimer = 0f;
                     bool any = false;
@@ -399,10 +519,10 @@ namespace SignalLost
                         if (c == null) continue;
                         Vector3 to = c.transform.position - b.Position;
                         to.y = 0f;
-                        float step = Mathf.Min(to.magnitude - 0.2f, Balance.B.days.magnetPulseDistance);
+                        float step = Mathf.Min(to.magnitude - 0.2f, GameStats.MagnetPulseDistance);
                         if (step <= 0f) continue;
                         Vector3 dest = b.Position + to.normalized * step;
-                        if (to.magnitude <= Balance.B.days.magnetPulseDistance + 0.3f) b.FlyTo(c.Mouth, 0.35f, 0.8f, x => BlobActions.Sort(x, c, false));
+                        if (to.magnitude <= GameStats.MagnetPulseDistance + 0.3f) b.FlyTo(c.Mouth, 0.35f, 0.8f, x => BlobActions.Sort(x, c, false));
                         else b.FlyTo(dest, 0.3f, 0.5f, x => x.ReturnToDrift());
                         any = true;
                     }
@@ -466,16 +586,17 @@ namespace SignalLost
             d.day = Day;
             bool night = Phase == DayPhase.Night || (Phase == DayPhase.Idle && resumeAtNight);
             d.phase = deepFirst ? "deep" : (night ? "night" : "shift");
+            bool midShift = !night && Phase != DayPhase.Idle;
             d.dayStartData = DayStartData;
             // Tomorrow's deals were made at night; during a shift the active ones are today's and are lost on quit.
             d.modifiers = new Dictionary<string, double>(night ? pendingModifiers : modifiers);
-            d.storedBits = new List<int>(storedBits);
+            d.storedBits = new List<int>(midShift ? startBits : storedBits);
             d.introSeen = introSeen;
             d.midpointSeen = midpointSeen;
             d.lastReport = Report;
             s.day = d;
             // Mid-shift saves rewind to the start of the day.
-            if (!night && Phase != DayPhase.Idle) s.data = DayStartData;
+            if (midShift) GameManager.I.WriteDayStart(s);
         }
     }
 

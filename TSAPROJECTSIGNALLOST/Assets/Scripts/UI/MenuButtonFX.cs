@@ -5,14 +5,13 @@ using UnityEngine.UI;
 namespace SignalLost
 {
     /// <summary>
-    /// Menu button juice: hover or keyboard focus = scale 1.05 + glow + soft blip; click/submit = punch
+    /// Menu button juice: hover or keyboard focus = scale 1.05 + tint + soft blip; click/submit = punch
     /// scale + pop sound. Hovering also moves keyboard focus so mouse and keyboard never disagree.
     /// Runs on unscaled time so it works while the game is paused.
     /// </summary>
     public class MenuButtonFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler,
         IPointerClickHandler, ISubmitHandler
     {
-        private Image glow;
         private Image highlight;
         private Selectable selectable;
         private bool hovered;
@@ -20,12 +19,10 @@ namespace SignalLost
         private float current = 1f;
         private float punch;
 
-        public void Init(Image glowImage, Image highlightImage = null)
+        public void Init(Image highlightImage)
         {
-            glow = glowImage;
             highlight = highlightImage;
             selectable = GetComponent<Selectable>();
-            if (glow != null) glow.color = new Color(glow.color.r, glow.color.g, glow.color.b, 0f);
         }
 
         public void OnPointerEnter(PointerEventData e)
@@ -91,12 +88,6 @@ namespace SignalLost
             punch = Mathf.MoveTowards(punch, 0f, dt / 0.15f);
             float p = 1f + (clickPunch - 1f) * Mathf.Sin(punch * Mathf.PI);
             transform.localScale = Vector3.one * current * p;
-            if (glow != null)
-            {
-                Color c = glow.color;
-                c.a = Mathf.MoveTowards(c.a, lit ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f) : 0f, dt * 6f);
-                glow.color = c;
-            }
             if (highlight != null)
             {
                 Color h = highlight.color;

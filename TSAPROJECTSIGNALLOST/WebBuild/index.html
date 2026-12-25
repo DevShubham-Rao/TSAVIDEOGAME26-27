@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal Lost - Static Sweeper</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
+    body { display: grid; place-items: center; font-family: "Segoe UI", system-ui, sans-serif; color: #cfe9ff; }
+    #game { display: block; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); background: #05060f; outline: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 20px; background: radial-gradient(circle at 50% 40%, #14204a, #05060f 70%); }
+    h1 { margin: 0; font-size: clamp(26px, 5vw, 54px); letter-spacing: .14em; color: #5fe3ff; }
+    #bar { width: min(420px, 70vw); height: 10px; border: 1px solid #5fe3ff; border-radius: 6px; overflow: hidden; }
+    #fill { width: 0; height: 100%; background: #5fe3ff; }
+    #status { margin: 0; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="loading">
+    <h1>SIGNAL LOST</h1>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="status" role="status">Loading...</p>
+  </div>
+  <script>
+    var canvas = document.getElementById("game"), loading = document.getElementById("loading");
+    var note = document.getElementById("status"), fill = document.getElementById("fill"), bar = document.getElementById("bar");
+    function fail(message) { bar.hidden = true; loading.hidden = false; loading.style.display = "grid"; note.textContent = message; }
+
+    if (location.protocol === "file:") {
+      fail("This game has to run from a website. Upload this folder, then open its web address.");
+    } else if (!document.createElement("canvas").getContext("webgl2")) {
+      fail("This browser can't show 3D graphics. Try the newest Chrome, Edge or Firefox.");
+    } else {
+      var script = document.createElement("script");
+      script.src = "Build/WebBuild.loader.js";
+      script.onerror = function () { fail("Some game files are missing. Upload the whole folder again."); };
+      script.onload = function () {
+        createUnityInstance(canvas, {
+          dataUrl: "Build/WebBuild.data.unityweb",
+          frameworkUrl: "Build/WebBuild.framework.js.unityweb",
+          codeUrl: "Build/WebBuild.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Relay Omega",
+          productName: "Signal Lost - Static Sweeper",
+          productVersion: "2.0.0",
+          showBanner: function (message, type) { if (type === "error") fail(message); else console.warn(message); }
+        }, function (p) {
+          fill.style.width = 100 * p + "%";
+          note.textContent = p < 0.9 ? "Loading... " + Math.round(100 * p) + "%" : "Starting...";
+        }).then(function () {
+          loading.style.display = "none";
+          canvas.focus();
+        }).catch(function (e) { console.error(e); fail("The game could not start. Refresh the page to try again."); });
+      };
+      document.body.appendChild(script);
+    }
+  </script>
+</body>
+</html>

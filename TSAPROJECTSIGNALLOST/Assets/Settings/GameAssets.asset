@@ -25,5 +25,7 @@ MonoBehaviour:
   blobMaterial: {fileID: 2100000, guid: c78215ebb76f26d4aa0c2b31cbc40f75, type: 2}
   skyboxMaterial: {fileID: 2100000, guid: 9dc18f71ee34fb0448a05012161d2cb7, type: 2}
   glyphMaterial: {fileID: 2100000, guid: be119f784d269924790e45081e297e68, type: 2}
+  headingFont: {fileID: 11400000, guid: 8db5fdea8e2252d42a13b3067b92b990, type: 2}
+  bodyFont: {fileID: 11400000, guid: 42633857a668cb04b865b6dceaf8a753, type: 2}
   tmpGlowMaterial: {fileID: 2100000, guid: 8a05a62a0dc7ec2458a5d6f471513850, type: 2}
   tmpOutlineMaterial: {fileID: 2100000, guid: 4362cbb84ac036540be987201a701573, type: 2}

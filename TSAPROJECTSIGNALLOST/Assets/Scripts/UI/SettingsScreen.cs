@@ -89,10 +89,11 @@ namespace SignalLost
             Image dim = UIFactory.Image(root, "Dim", UISprites.Square, new Color(0f, 0.01f, 0.05f, 0.75f), true);
             UIFactory.Stretch(dim.rectTransform);
             UIContrast.Tag(dim, UIContrast.Role.Backdrop);
-            Image p = UIFactory.Panel(root, "Panel", new Color(0.03f, 0.05f, 0.13f, 1f));
+            Image p = UIFactory.Panel(root, "Panel", Palette.Panel);
             panel = p.rectTransform;
             UIFactory.Place(panel, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(1280f, 900f));
-            TextMeshProUGUI title = UIFactory.GlowText(panel, "Title", "SETTINGS", 56f, Color.white);
+            UIFactory.Tape(panel);
+            TextMeshProUGUI title = UIFactory.Heading(panel, "Title", "SETTINGS", 56f, Color.white);
             UIFactory.Place(title.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -20f), new Vector2(800f, 70f));
 
             for (int i = 0; i < TabIds.Length; i++)
@@ -136,7 +137,7 @@ namespace SignalLost
             row.sizeDelta = new Vector2(0f, RowHeight);
             LayoutElement le = row.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = RowHeight;
-            Image bg = UIFactory.Image(row, "Bg", UISprites.RoundedSmallFill, new Color(0.06f, 0.1f, 0.2f, 0.55f), false);
+            Image bg = UIFactory.Image(row, "Bg", UISprites.PlateSmall, Palette.WithAlpha(Palette.Well, 0.7f), false);
             UIFactory.Stretch(bg.rectTransform);
             TextMeshProUGUI l = UIFactory.Text(row, "Label", label, 28f, Color.white, TextAlignmentOptions.Left);
             l.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -179,7 +180,7 @@ namespace SignalLost
             Func<float, string> format, Action onRelease = null, string hint = null)
         {
             RectTransform c = ControlArea(Row(page, label, hint));
-            TextMeshProUGUI value = UIFactory.Text(c, "Value", "", 26f, Palette.Cyan, TextAlignmentOptions.Right);
+            TextMeshProUGUI value = UIFactory.Text(c, "Value", "", 26f, Palette.Accent, TextAlignmentOptions.Right);
             value.rectTransform.anchorMin = value.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             value.rectTransform.pivot = new Vector2(1f, 0.5f);
             value.rectTransform.sizeDelta = new Vector2(120f, 50f);
@@ -231,7 +232,7 @@ namespace SignalLost
                 bool on = get();
                 text.text = on ? "ON" : "OFF";
                 text.color = on ? Color.white : Palette.TextSoft;
-                fill.color = on ? new Color(0.1f, 0.45f, 0.3f, 1f) : new Color(0.08f, 0.1f, 0.16f, 1f);
+                fill.color = on ? Palette.Hex("#2E6B4A") : Palette.Raised;
             });
             First(page, b);
         }
@@ -261,7 +262,7 @@ namespace SignalLost
                 for (int i = 0; i < fills.Count; i++)
                 {
                     bool on = i == sel;
-                    fills[i].color = on ? new Color(0.1f, 0.42f, 0.55f, 1f) : new Color(0.05f, 0.08f, 0.17f, 1f);
+                    fills[i].color = on ? Palette.Hex("#7A5A12") : Palette.Raised;
                     labels[i].color = on ? Color.white : Palette.TextSoft;
                 }
             });
@@ -306,9 +307,6 @@ namespace SignalLost
                 }
             }, 0f, 1f, Pct, () => AudioManager.Play("pop"), "Release the slider to hear a pop");
             currentSfxHook = sfx.GetComponent<SliderHook>();
-            RectTransform note = Row(page, "Mixer");
-            TextMeshProUGUI info = UIFactory.Text(ControlArea(note), "Info", "Master > Music / SFX (dB, logarithmic)", 22f, Palette.TextSoft, TextAlignmentOptions.Left, FontStyles.Normal);
-            UIFactory.Stretch(info.rectTransform);
         }
 
         private SliderHook currentSfxHook;
@@ -317,6 +315,7 @@ namespace SignalLost
         {
             AddChoice(page, "Display", new[] { "FULLSCREEN", "WINDOWED" }, () => GameSettings.S.fullscreen ? 0 : 1, i => Set(s => s.fullscreen = i == 0));
 
+#if !UNITY_WEBGL // the web page decides the size
             RectTransform c = ControlArea(Row(page, "Resolution"));
             resolutionDropdown = UIFactory.Dropdown(c, "Resolution", new Vector2(ControlWidth, 54f));
             RectTransform drt = (RectTransform)resolutionDropdown.transform;
@@ -334,13 +333,14 @@ namespace SignalLost
                 });
             });
             refreshers.Add(RefreshResolutions);
+#endif
 
             AddToggle(page, "VSync", () => GameSettings.S.vsync, v => Set(s => s.vsync = v));
             List<int> fps = Balance.B != null ? Balance.B.graphics.fpsOptions : new List<int> { 30, 60, 120, -1 };
             string[] fpsLabels = new string[fps.Count];
             for (int i = 0; i < fps.Count; i++) fpsLabels[i] = fps[i] < 0 ? "UNLIMITED" : fps[i].ToString();
             AddChoice(page, "FPS Cap", fpsLabels, () => Mathf.Max(0, fps.IndexOf(GameSettings.S.fpsCap)), i => Set(s => s.fpsCap = fps[i]), "Used when VSync is off");
-            AddChoice(page, "Quality", new[] { "LOW", "MEDIUM", "HIGH" }, () => GameSettings.S.quality, i => Set(s => s.quality = i));
+            AddChoice(page, "Quality", new[] { "LOW", "MEDIUM", "HIGH" }, () => GameSettings.S.quality, i => Set(s => { s.quality = i; s.autoQuality = false; if (i == 0) s.particleDensity = 0; }));
             AddToggle(page, "Bloom", () => GameSettings.S.bloom, v => Set(s => s.bloom = v));
             AddChoice(page, "Particle Density", new[] { "LOW", "MED", "HIGH" }, () => GameSettings.S.particleDensity, i => Set(s => s.particleDensity = i));
         }
@@ -370,8 +370,10 @@ namespace SignalLost
             AddSlider(page, "Screen Shake", () => GameSettings.S.shake, v => Set(s => s.shake = v), 0f, 1f, Pct, () => Juice.Shake(0.15f, 0.25f));
             AddChoice(page, "Number Format", new[] { "SUFFIX  1.2M", "SCIENTIFIC  1.2e6" }, () => GameSettings.Scientific ? 1 : 0,
                 i => Set(s => s.notation = i == 1 ? "scientific" : "suffix"));
+            AddChoice(page, "Controls", new[] { "MOUSE", "LAPTOP" }, () => GameSettings.Laptop ? 1 : 0, i => Set(s => s.controls = i == 1 ? "laptop" : "mouse"),
+                "Laptop: tap to pop, hold or SHIFT to vacuum");
             AddChoice(page, "Vacuum", new[] { "HOLD", "TOGGLE" }, () => GameSettings.VacuumToggle ? 1 : 0, i => Set(s => s.vacuumMode = i == 1 ? "toggle" : "hold"),
-                "Toggle: right-click to start, right-click again to drop");
+                "Toggle: press vacuum once to start, again to drop");
             AddChoice(page, "Mail Text Speed", new[] { "SLOW", "NORMAL", "INSTANT" }, () => GameSettings.S.mailSpeed, i => Set(s => s.mailSpeed = i));
             AddToggle(page, "Tutorial Hints", () => GameSettings.S.tutorialHints, v => Set(s => s.tutorialHints = v), "One-time tips from Commander Hale");
             AddButtonRow(page, "Tutorial", "REPLAY TUTORIAL", ReplayTutorial);
@@ -460,9 +462,6 @@ namespace SignalLost
             TextMeshProUGUI ver = UIFactory.Text(ControlArea(vrow), "Version", "", 24f, Palette.TextSoft, TextAlignmentOptions.Left, FontStyles.Normal);
             UIFactory.Stretch(ver.rectTransform);
             refreshers.Add(() => ver.text = "Signal Lost " + Application.version + "   |   Unity " + Application.unityVersion);
-            RectTransform frow = Row(page, "Files");
-            TextMeshProUGUI files = UIFactory.Text(ControlArea(frow), "Files", "save.json (progress) and settings.json (settings) are separate", 20f, Palette.TextSoft, TextAlignmentOptions.Left, FontStyles.Normal);
-            UIFactory.Stretch(files.rectTransform);
         }
 
         // ---------------- behaviour ----------------
@@ -474,7 +473,7 @@ namespace SignalLost
             {
                 pages[i].gameObject.SetActive(i == currentTab);
                 Image fill = tabButtons[i].transform.Find("Bg").GetComponent<Image>();
-                fill.color = i == currentTab ? new Color(0.1f, 0.42f, 0.55f, 1f) : new Color(0.05f, 0.09f, 0.2f, 0.96f);
+                fill.color = i == currentTab ? Palette.Hex("#7A5A12") : Palette.Raised;
             }
             restoreButton.gameObject.SetActive(TabIds[currentTab] != "data");
             if (resetStep2 != null && TabIds[currentTab] != "data")

@@ -23,6 +23,8 @@ namespace SignalLost
         /// <summary>0 Low, 1 Medium, 2 High.</summary>
         public int quality = 2;
         public bool bloom = true;
+        /// <summary>PerfGuard may lower quality on slow machines until the player picks one by hand.</summary>
+        public bool autoQuality = true;
         /// <summary>0 Low, 1 Medium, 2 High.</summary>
         public int particleDensity = 2;
 
@@ -30,6 +32,8 @@ namespace SignalLost
         public float shake = 1f;
         public string notation = "suffix";
         public string vacuumMode = "hold";
+        /// <summary>"mouse" (right-click vacuums) or "laptop" (hold on empty space or Shift vacuums).</summary>
+        public string controls = "mouse";
         /// <summary>0 Slow, 1 Normal, 2 Instant.</summary>
         public int mailSpeed = 1;
         public bool autoCollectOffline;

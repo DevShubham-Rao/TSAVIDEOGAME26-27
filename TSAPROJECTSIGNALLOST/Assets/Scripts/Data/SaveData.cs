@@ -11,6 +11,8 @@ namespace SignalLost
         public double lifetimeData;
         /// <summary>Main skill tree ranks (reset by Rebroadcast).</summary>
         public Dictionary<string, int> upgrades = new Dictionary<string, int>();
+        /// <summary>Which side of each A-or-B upgrade is switched on (0 or 1).</summary>
+        public Dictionary<string, int> picks = new Dictionary<string, int>();
         /// <summary>Deep Signal ranks (kept forever).</summary>
         public Dictionary<string, int> deep = new Dictionary<string, int>();
         /// <summary>Nodes bought on the current end-of-day screen (for Undo tonight).</summary>
@@ -28,6 +30,13 @@ namespace SignalLost
         public string droneSkin = "default";
         public string endingId;
         public int rebroadcasts;
+        /// <summary>Prism Cores held and ever earned (kept through Rebroadcast).</summary>
+        public int prismCores;
+        public int prismCoresEarned;
+        /// <summary>A-or-B upgrades fused with Prism Cores: both sides work whenever you own them. Kept forever.</summary>
+        public List<string> fused = new List<string>();
+        /// <summary>One entry per finished day (see DayLog).</summary>
+        public List<DayRecord> history = new List<DayRecord>();
         public TutorialSave tutorial = new TutorialSave();
     }
 
@@ -57,6 +66,36 @@ namespace SignalLost
         public int crunches;
         public int bestCombo;
         public int bitsLost;
+        public int coresEarned;
+        public bool goalMet;
+        public int puzzlesSolved;
+        public int prismCores;
+        /// <summary>New kinds of Static, Echo upgrades and fusions of this day, for the Day Log.</summary>
+        public List<string> unlocks = new List<string>();
+    }
+
+    /// <summary>One finished day in the Day Log. end = start + earned - spent, always.</summary>
+    public class DayRecord
+    {
+        public int run;
+        public int day;
+        public double start;
+        public double earned;
+        public double spent;
+        public double end;
+        public int cores;
+        public int echoes;
+        public int prismCores;
+        public int tier;
+        public int signal;
+        public int popped;
+        public int sorted;
+        public int crunches;
+        public int bestCombo;
+        public List<string> bought = new List<string>();
+        public List<string> unlocks = new List<string>();
+        public List<string> milestones = new List<string>();
+        public double Net() { return earned - spent; }
     }
 
     /// <summary>Tutorial progress: completed guided steps and one-time tips already shown.</summary>
@@ -120,5 +159,8 @@ namespace SignalLost
         public long crunches;
         public long goldenPopped;
         public double playSeconds;
+        // Signal Lock project counters.
+        public long bitsCrunched;
+        public long handPops;
     }
 }

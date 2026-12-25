@@ -63,11 +63,13 @@ namespace SignalLost
             return best;
         }
 
-        /// <summary>Night mail: tonight's story message, and a side message every other night.</summary>
+        /// <summary>Night mail: tonight's story message, or a side message on some nights without one.</summary>
         private void OnDayEnded(int day)
         {
+            int before = Inbox.Count;
             EnsureStoryMail(false);
-            if (day % 2 == 0 && !HasUnreadFlavor())
+            // One letter a night at most.
+            if (day % 2 == 0 && Inbox.Count == before && !HasUnreadFlavor())
             {
                 MailDef next = PickFlavor();
                 if (next != null)
@@ -230,9 +232,16 @@ namespace SignalLost
             if (def == null || def.replies == null) return list;
             for (int i = 0; i < def.replies.Count; i++)
             {
-                if (!def.replies[i].NeedsOpenChannel || GameStats.OpenChannel) list.Add(i);
+                if (ReplyOpen(def.replies[i])) list.Add(i);
             }
             return list;
+        }
+
+        /// <summary>Open Channel replies need that upgrade; skill-check replies need levels in a skill branch.</summary>
+        public static bool ReplyOpen(MailReply r)
+        {
+            if (r.NeedsOpenChannel && !GameStats.OpenChannel) return false;
+            return r.SkillBranch == null || GameStats.SkillLevel(r.SkillBranch) >= r.SkillLevel;
         }
 
         public void Reply(MailEntry e, int replyIndex)
@@ -240,7 +249,7 @@ namespace SignalLost
             if (e == null || e.Def == null || !e.NeedsReply) return;
             if (replyIndex < 0 || replyIndex >= e.Def.replies.Count) return;
             MailReply r = e.Def.replies[replyIndex];
-            if (r.NeedsOpenChannel && !GameStats.OpenChannel) return;
+            if (!ReplyOpen(r)) return;
             e.Replied = replyIndex;
             e.Read = true;
 
@@ -294,6 +303,10 @@ namespace SignalLost
                         if (HUD.I != null) HUD.I.Toast("+" + NumberFormat.Format(amount) + " DATA", Palette.Gold);
                         break;
                     }
+                case "cores":
+                    if (DayManager.I != null) DayManager.I.AwardCores((int)fx.amount, null);
+                    AudioManager.Play("level_up", 1.1f, 0.6f);
+                    break;
                 case "drone_skin":
                     GameManager.I.SetDroneSkin(fx.value);
                     if (HUD.I != null) HUD.I.Toast("NEW DRONE SKIN: " + (fx.value ?? "").ToUpperInvariant(), Palette.Pink);

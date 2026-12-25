@@ -8,9 +8,15 @@ namespace SignalLost
         public string id;
         public string name;
         public string type;
-        /// <summary>Which puzzle runner handles it: mash, sequence, patch, rush, swarm.</summary>
+        /// <summary>Which puzzle runner handles it: mash, sequence, patch, rush, swarm, decode, tune.</summary>
         public string puzzle;
         public int unlockAntenna;
+        /// <summary>First day this puzzle can appear.</summary>
+        public int unlockDay = 1;
+        /// <summary>Skill branch that helps here (pop, sweep, station, signal): each level adds time, every third makes it easier.</summary>
+        public string skill;
+        /// <summary>One real-world fact, shown the first time the puzzle is solved.</summary>
+        public string lesson;
         public float baseTime = 5;
         public string warning;
         public string instructions;

@@ -40,7 +40,8 @@ namespace SignalLost
             if (b == null || !b.IsPoppable) return;
             clickCount++;
             Vector3 pos = b.Position;
-            bool crit = Scoring && GameStats.CritChance > 0d && Random.value < GameStats.CritChance;
+            int deadeye = Scoring ? GameStats.DeadeyeEvery : 0;
+            bool crit = Scoring && ((deadeye > 0 && clickCount % deadeye == 0) || (GameStats.CritChance > 0d && Random.value < GameStats.CritChance));
 
             if (crit)
             {
@@ -73,7 +74,7 @@ namespace SignalLost
             if (every > 0 && clickCount % every == 0) Shockwave(pos);
         }
 
-        /// <summary>Shockwave Pop: every 25th click pops all Static within 2 m.</summary>
+        /// <summary>Shockwave: every Nth click deals ShockwaveDamage clicks of damage to all Static in range.</summary>
         public static void Shockwave(Vector3 pos)
         {
             float radius = GameStats.ShockwaveRadius;
@@ -81,7 +82,8 @@ namespace SignalLost
             AudioManager.Play("whoosh", 1.2f);
             Juice.Shake(0.1f, 0.25f);
             BlobSpawner.I.CollectInRadius(pos, radius, temp, x => x.IsPoppable);
-            foreach (Blob b in temp.ToArray()) Pop(b, PopCause.Shockwave, 1d, 0);
+            int dmg = GameStats.ClickPower * GameStats.ShockwaveDamage;
+            foreach (Blob b in temp.ToArray()) if (b.Squish(dmg)) Pop(b, PopCause.Shockwave, 1d, 0);
         }
 
         public static bool IsPlayerCause(PopCause c)
@@ -106,6 +108,8 @@ namespace SignalLost
             Color col = ColorOf(b);
             bool byPlayer = IsPlayerCause(cause);
             bool golden = b.IsGolden;
+            bool burst = b.IsBurst;
+            if (golden) bitsMult = 1d; // Gold is its own jackpot: crits and combos don't multiply it
             bool crit = bitsMult > 1d;
             BlobColor color = b.Color;
             float radius = b.Radius;
@@ -132,17 +136,26 @@ namespace SignalLost
 
             // Drop Data bits. Combo streaks add bits; the value is split evenly between them.
             int baseBits = golden ? B.bits.goldenBits : (b.IsMega ? B.mega.splitCount + 2 : (type != null ? Mathf.Max(1, type.bits) : 1));
-            int comboBonus = byPlayer ? Mathf.FloorToInt(Mathf.Max(0f, ComboTracker.I.Mult - 1f) * baseBits) : 0;
-            int bits = Mathf.Max(1, (int)System.Math.Round((baseBits + comboBonus + GameStats.ExtraBitsPerPop) * bitsMult));
+            int comboBonus = byPlayer && !golden ? ComboTracker.I.BonusBits(baseBits) : 0;
+            int extra = GameStats.ExtraBitsPerPop + (GameStats.BonusBitChance > 0d && Random.value < GameStats.BonusBitChance ? 1 : 0);
+            int bits = Mathf.Max(1, (int)System.Math.Round((baseBits + comboBonus + extra) * bitsMult));
             double value = b.BaseValue * bits / Mathf.Max(1, baseBits);
             BlobSpawner.I.SpawnBits(pos, color, bits, value, golden);
             if (bits > 1 || golden) Juice.FloatText(pos + Vector3.up * 0.4f, "+" + bits + " BITS", golden ? Palette.Gold : (crit ? Palette.Magenta : Color.white), golden ? 1.6f : 0.9f);
 
             GameManager.I.Tracking.blobsPopped++;
+            if (cause == PopCause.Click || cause == PopCause.Crit) GameManager.I.Tracking.handPops++;
             if (golden)
             {
                 GameManager.I.Tracking.goldenPopped++;
                 AudioManager.Play("golden");
+                // At most one Gold Core per day, so Gold-heavy builds don't flood the Core economy.
+                if (DayManager.I != null && GameManager.I.Flag("gold_core_day") < DayManager.I.Day && Random.value < Balance.B.goldenCoreChance)
+                {
+                    GameManager.I.SetFlag("gold_core_day", DayManager.I.Day);
+                    DayManager.I.AwardCores(1, "+1 SIGNAL CORE");
+                    Juice.FloatText(pos + Vector3.up * 0.9f, "+1 CORE", Palette.Cyan, 1.4f);
+                }
                 EventBus.RaiseGoldenPopped();
             }
             EventBus.RaiseBlobPopped(b, value);
@@ -151,9 +164,23 @@ namespace SignalLost
             if (type != null && type.split > 0 && !golden) Split(pos, Palette.ParseColor(type.splitInto == "static" ? "red" : type.splitInto), type.split, 0.7f);
             else if (b.IsMega) Split(pos, color, B.mega.splitCount, B.mega.splitChildScale);
 
-            if (byPlayer && GameStats.ChainPop && chainDepth < 8)
+            if (burst)
             {
-                Blob next = BlobSpawner.I.FindNearest(pos, radius + 0.75f, x => x.IsPoppable && x.Color == color && !x.IsGolden);
+                float reach = B.burst.radius;
+                VFXPlayer.Shockwave(pos, reach, Palette.Orange);
+                AudioManager.Play("whoosh", 1.4f, 0.8f);
+                Juice.Shake(0.12f, 0.2f);
+                BlobSpawner.I.CollectInRadius(pos, reach, temp, x => x.IsPoppable && x != b);
+                foreach (Blob n in temp.ToArray()) Pop(n, byPlayer ? PopCause.Shockwave : PopCause.Drone, 1d, 0);
+            }
+
+            // Chain Spark: a hand pop may spark the nearest Static, any color; each spark can hop ChainJumps more times.
+            bool overcharged = byPlayer && cause != PopCause.Chain && GameStats.Overcharge && Scoring && ComboTracker.I.Mult >= GameStats.ComboCap - 0.01f;
+            bool sparks = cause == PopCause.Chain ? chainDepth <= GameStats.ChainJumps : (overcharged || (byPlayer && GameStats.ChainChance > 0d && Random.value < GameStats.ChainChance));
+            if (sparks)
+            {
+                Blob next = BlobSpawner.I.FindNearest(pos, radius + 2.5f, x => x.IsPoppable && !x.IsGolden);
+                if (next != null) VFXPlayer.Beam(pos, next.Position, overcharged ? Palette.Magenta : Palette.Cyan);
                 if (next != null) Juice.Run(ChainAfter(next, chainDepth + 1));
             }
         }
@@ -164,7 +191,8 @@ namespace SignalLost
             if (next != null && next.IsPoppable)
             {
                 VFXPlayer.Sparkle(next.Position, 4, ColorOf(next));
-                Pop(next, PopCause.Chain, 1d, depth);
+                // One click's worth of damage: tough Static may survive a spark.
+                if (next.Squish(GameStats.ClickPower)) Pop(next, PopCause.Chain, 1d, depth);
             }
         }
 
@@ -196,6 +224,8 @@ namespace SignalLost
             Vector3 mouth = chute.Mouth;
             if (Matches(b, chute))
             {
+                // Universal Chute: off-color bits lose part of their value (Universal Flow removes the penalty).
+                if (chute.IsUniversal && b.Color != chute.Color && !b.IsPrism && b.Color != BlobColor.Gold) b.BaseValue *= GameStats.UniversalValue;
                 if (byPlayer && Scoring) ComboTracker.I.Register();
                 chute.Fed(true);
                 float pitch = byPlayer ? Mathf.Min(1f + ComboTracker.I.Combo * 0.012f, 1.8f) : 1f;
@@ -203,6 +233,7 @@ namespace SignalLost
                 VFXPlayer.Pop(mouth, chute.IsUniversal ? ColorOf(b) : Palette.ForBlob(chute.Color), byPlayer ? 6 : 3);
                 GameManager.I.Tracking.correctSorts++;
                 if (EventDirector.I != null) EventDirector.I.NotifySorted(b);
+                if (byPlayer && PrismDirector.I != null) PrismDirector.I.NotifySorted(b, mouth);
                 EventBus.RaiseSorted(true);
                 float travel = 0.45f / Mathf.Max(0.25f, GameStats.CrunchSpeed);
                 b.FlyTo(Compressor.I.Mouth, travel, 1.6f, x => Compressor.I.Feed(x));

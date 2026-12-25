@@ -39,6 +39,7 @@ namespace SignalLost
         private int nudgeIndex;
 
         public bool GuidedActive { get { return guidedActive; } }
+        public TutorialStepDef CurrentStep { get { return guidedActive ? Step : null; } }
         public string CurrentStepId { get { return guidedActive && Step != null ? Step.id : null; } }
         public string ActiveTipId { get { return activeTip != null ? activeTip.id : null; } }
         public bool EventsBlocked { get { return guidedActive && disabled.Contains("events"); } }
@@ -100,16 +101,20 @@ namespace SignalLost
 
         private void OnDayStarted(int day)
         {
-            if (guidedActive && Step != null && Step.waitFor == "day_started")
+            if (guidedActive && guidedPhase == "night")
             {
-                // "Start Day 2" ends the night lesson right away.
-                if (!data.completed.Contains(Step.id)) data.completed.Add(Step.id);
+                // "Start Day 2" ends the night lesson right away, whichever step it was on.
+                foreach (TutorialStepDef s in File.steps) if (s.phase == "night" && !data.completed.Contains(s.id)) data.completed.Add(s.id);
                 stepDone = true;
                 EndPhase();
-                return;
             }
-            if (data.guidedDone || guidedActive) return;
-            if (!PhaseDone("shift")) StartGuided("shift");
+            else if (!data.guidedDone && !guidedActive && !PhaseDone("shift")) StartGuided("shift");
+            // Moment-to-moment tips left over from yesterday are stale now. They come back when they apply again.
+            TutorialTipDef[] waiting = tipQueue.ToArray();
+            tipQueue.Clear();
+            foreach (TutorialTipDef t in waiting) if (t.trigger == "antenna_reached" || t.trigger == "node_bought") tipQueue.Enqueue(t);
+            if (day > 1) foreach (string k in DayManager.I.NewStatic) TryTrigger("static_new", k);
+            TryTrigger("day_started", day.ToString()); // waits by itself while the lesson runs
         }
 
         private void OnNightStep(string step)
@@ -158,7 +163,11 @@ namespace SignalLost
             {
                 if (s.setup.closePanels && MailUI.I != null && guidedPhase == "shift") MailUI.I.Close();
                 if (!string.IsNullOrEmpty(s.setup.ensureDataFor)) EnsureData(s.setup.ensureDataFor);
-                if (Compressor.I != null && guidedPhase == "shift") Compressor.I.CapacityOverride = s.setup.compressorCapacity;
+                if (Compressor.I != null && guidedPhase == "shift")
+                {
+                    Compressor.I.CapacityOverride = s.setup.compressorCapacity;
+                    Compressor.I.Recheck(); // bits sorted early already fill the smaller Compressor
+                }
                 tutorialBlobs.Clear();
                 if (s.setup.spawn != null) SpawnSet(s.setup.spawn, s.setup.spawn.count);
             }
@@ -173,6 +182,7 @@ namespace SignalLost
 
         private static string TextFor(TutorialStepDef s)
         {
+            if (GameSettings.Laptop && !string.IsNullOrEmpty(s.textLaptop)) return s.textLaptop;
             return GameSettings.VacuumToggle && !string.IsNullOrEmpty(s.textToggle) ? s.textToggle : s.text;
         }
 
@@ -439,7 +449,7 @@ namespace SignalLost
             EndTip();
         }
 
-        /// <summary>First time an event appears: Hale explains it; the event runs at 2x time and cannot fail.</summary>
+        /// <summary>First time an event appears: Hale explains it; the event runs at 2x time and failing it costs nothing.</summary>
         public bool BeginEventTip(EventDef def)
         {
             if (def == null || !GameSettings.TutorialHints || guidedActive) return false;
@@ -449,7 +459,8 @@ namespace SignalLost
             EndTip();
             eventTipActive = true;
             TutorialTipDef t = FindTip(id);
-            if (TutorialUI.I != null) TutorialUI.I.Say("hale", t != null ? t.text : def.instructions);
+            // The puzzle screen already says what to do. Hale only talks when he adds something.
+            if (TutorialUI.I != null && t != null && !string.IsNullOrEmpty(t.text)) TutorialUI.I.Say("hale", t.text);
             if (SaveManager.I != null) SaveManager.I.RequestSave();
             return true;
         }
@@ -464,15 +475,15 @@ namespace SignalLost
 
         private void OnUpgradeBought(string id, int level)
         {
-            if (guidedActive && Step != null && Step.waitFor == "upgrade_bought" && (string.IsNullOrEmpty(Step.upgrade) || Step.upgrade == id) && id != "undo") AddProgress(1);
+            if (guidedActive && Step != null && Step.waitFor == "upgrade_bought" && (string.IsNullOrEmpty(Step.upgrade) || Step.upgrade == id) && id != "undo" && id != "swap") AddProgress(1);
             EndTipIf("upgrade_bought", id);
-            if (id == "antenna") TryTrigger("antenna_reached", level.ToString());
-            TryTrigger("node_bought", id);
+            TryTrigger("node_bought", SkillTree.I.BoughtId(id));
         }
 
         private void OnCrunched(double payout)
         {
             if (guidedActive && Step != null && Step.waitFor == "crunch") AddProgress(1);
+            if (Compressor.I != null && Compressor.I.LastSpectrum >= 2) TryTrigger("spectrum", null);
         }
 
         private void OnSorted(bool correct)
@@ -514,7 +525,7 @@ namespace SignalLost
         private void OnDayEnded(int day)
         {
             EndTip();
-            if (DayManager.I != null && DayManager.I.Report.bitsLost > 0) TryTrigger("bits_lost", null);
+            if (eventTipActive) OnEventEnded(null, false);
         }
 
         private void OnEventEnded(EventDef d, bool ok)
@@ -535,6 +546,7 @@ namespace SignalLost
             screen = RectTransformUtility.WorldToScreenPoint(null, center);
             Vector2 size = Vector2.Scale(rt.rect.size, rt.lossyScale);
             radius = Mathf.Max(size.x, size.y) * 0.5f + 24f;
+            if (TutorialUI.I != null) TutorialUI.I.TargetRect = size;
             return true;
         }
 
@@ -543,6 +555,7 @@ namespace SignalLost
             screen = Vector2.zero;
             radius = radiusHint > 0f ? radiusHint : (Balance.B != null ? Balance.B.tutorial.spotlightRadius : 110f);
             if (string.IsNullOrEmpty(target) || target == "none") return false;
+            if (TutorialUI.I != null) TutorialUI.I.TargetRect = Vector2.zero;
             Camera cam = GameManager.I.Cam;
             Vector3 world;
             EndOfDayScreen eod = EndOfDayScreen.I;
@@ -614,6 +627,14 @@ namespace SignalLost
             {
                 return HUD.I != null && RectTarget(HUD.I.ClockRect, out screen, out radius);
             }
+            else if (target == "goal_card")
+            {
+                return HUD.I != null && RectTarget(HUD.I.GoalRect, out screen, out radius);
+            }
+            else if (target == "goal_bar")
+            {
+                return eod != null && eod.IsOpen && eod.Tree != null && RectTarget(eod.Tree.GoalNodeRect, out screen, out radius);
+            }
             else
             {
                 return false;
@@ -669,7 +690,7 @@ namespace SignalLost
                 if (ui != null)
                 {
                     bool has = ResolveTarget(s.target, s.radius, out Vector2 screen, out float radius);
-                    ui.SetTarget(has, screen, radius, s.spotlight);
+                    ui.SetTarget(has && !PickCards.Showing, screen, radius, s.spotlight);
                     if (idleClock > cfg.idleNudgeSeconds)
                     {
                         idleClock = 0f;
@@ -689,6 +710,8 @@ namespace SignalLost
             {
                 if (Vacuum.I != null && Vacuum.I.Active && Vacuum.I.Held.Count >= GameStats.VacuumCapacity) TryTrigger("tank_full", null);
                 if (DayManager.I != null && DayManager.I.Phase == DayPhase.LastCall) TryTrigger("last_call", null);
+                if (ComboTracker.I != null && ComboTracker.I.Mult >= 1.5f) TryTrigger("combo_mult", null);
+                if (Compressor.I != null && Compressor.I.Count >= 8 && !Compressor.I.Crunching) TryTrigger("pressure", null);
                 if (tipQueue.Count > 0) ShowNextAllowedTip();
             }
             if (activeTip != null)
@@ -713,7 +736,7 @@ namespace SignalLost
             if ((PauseMenu.I != null && PauseMenu.I.IsOpen) || (SettingsScreen.I != null && SettingsScreen.I.IsOpen)) return false;
             if (ConfirmDialog.I != null && ConfirmDialog.I.IsOpen) return false;
             bool night = EndOfDayScreen.I != null && EndOfDayScreen.I.IsOpen;
-            bool nightTip = t.id.StartsWith("night_") || t.trigger == "bits_lost" || t.trigger == "open_channel_mail";
+            bool nightTip = t.id.StartsWith("night_") || t.trigger == "open_channel_mail";
             if (night != nightTip) return false;
             if (MailUI.I != null && MailUI.I.IsOpen) return t.trigger == "open_channel_mail";
             if (EventDirector.I != null && EventDirector.I.Running) return t.id == "first_golden";

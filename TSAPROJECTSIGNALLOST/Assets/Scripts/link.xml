@@ -1,0 +1,4 @@
+<linker>
+  <!-- Save files and game data are read by field name, so the web build must keep every field. -->
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+</linker>

@@ -30,6 +30,9 @@ namespace SignalLost
         public bool SecondaryPressedThisFrame { get; private set; }
         public bool SecondaryReleasedThisFrame { get; private set; }
         public bool SecondaryIsPressed { get; private set; }
+        /// <summary>Shift: keyboard vacuum (for trackpads with no easy right button).</summary>
+        public bool VacuumKeyPressedThisFrame { get; private set; }
+        public bool VacuumKeyIsPressed { get; private set; }
         /// <summary>Mouse wheel ticks this frame (positive = up / zoom in).</summary>
         public float ScrollDelta { get; private set; }
         /// <summary>~ (backquote) or F1: toggles the debug menu.</summary>
@@ -49,6 +52,7 @@ namespace SignalLost
         private InputAction space;
         private InputAction pause;
         private InputAction secondary;
+        private InputAction vacuumKey;
         private InputAction scroll;
         private InputAction debug;
 #endif
@@ -68,6 +72,8 @@ namespace SignalLost
             pause = map.AddAction("Pause", InputActionType.Button, "<Keyboard>/p");
             pause.AddBinding("<Gamepad>/start");
             secondary = map.AddAction("Secondary", InputActionType.Button, "<Mouse>/rightButton");
+            vacuumKey = map.AddAction("VacuumKey", InputActionType.Button, "<Keyboard>/leftShift");
+            vacuumKey.AddBinding("<Keyboard>/rightShift");
             scroll = map.AddAction("Scroll", InputActionType.PassThrough, "<Mouse>/scroll");
             debug = map.AddAction("Debug", InputActionType.Button, "<Keyboard>/backquote");
             debug.AddBinding("<Keyboard>/f1");
@@ -105,6 +111,8 @@ namespace SignalLost
             SecondaryPressedThisFrame = secondary.WasPressedThisFrame();
             SecondaryReleasedThisFrame = secondary.WasReleasedThisFrame();
             SecondaryIsPressed = secondary.IsPressed();
+            VacuumKeyPressedThisFrame = vacuumKey.WasPressedThisFrame();
+            VacuumKeyIsPressed = vacuumKey.IsPressed();
             float sv = scroll.ReadValue<Vector2>().y;
             ScrollDelta = Mathf.Abs(sv) > 3f ? sv / 120f : sv;
             DebugTogglePressed = debug.WasPressedThisFrame();
@@ -134,6 +142,8 @@ namespace SignalLost
             SecondaryPressedThisFrame = Input.GetMouseButtonDown(1);
             SecondaryReleasedThisFrame = Input.GetMouseButtonUp(1);
             SecondaryIsPressed = Input.GetMouseButton(1);
+            VacuumKeyPressedThisFrame = Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift);
+            VacuumKeyIsPressed = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             ScrollDelta = Input.mouseScrollDelta.y;
             DebugTogglePressed = Input.GetKeyDown(KeyCode.BackQuote) || Input.GetKeyDown(KeyCode.F1);
 #endif

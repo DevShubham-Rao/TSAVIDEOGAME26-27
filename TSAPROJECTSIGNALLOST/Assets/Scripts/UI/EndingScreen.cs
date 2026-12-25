@@ -48,7 +48,7 @@ namespace SignalLost
             backdrop.gameObject.AddComponent<Button>().onClick.AddListener(() => advance = true);
 
             cardHolder = UIFactory.Place(UIFactory.Rect("Card", root), UIFactory.Center, UIFactory.Center, new Vector2(0f, 40f), new Vector2(1500f, 500f));
-            cardText = UIFactory.GlowText(cardHolder, "Text", "", 58f, Color.white);
+            cardText = UIFactory.Heading(cardHolder, "Text", "", 58f, Color.white);
             UIFactory.Stretch(cardText.rectTransform);
             hint = UIFactory.Text(root, "Hint", "CLICK TO CONTINUE", 24f, Palette.TextSoft);
             UIFactory.Place(hint.rectTransform, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(0f, 60f), new Vector2(800f, 40f));
@@ -56,15 +56,16 @@ namespace SignalLost
             Image fp = UIFactory.Panel(root, "Final");
             UIFactory.Place(fp.rectTransform, UIFactory.Center, UIFactory.Center, Vector2.zero, new Vector2(1100f, 760f));
             finalGroup = UIFactory.Group(fp.gameObject);
-            finalTitle = UIFactory.GlowText(fp.transform, "Title", "THANKS FOR PLAYING", 72f, Palette.Cyan);
+            finalTitle = UIFactory.Heading(fp.transform, "Title", "THANKS FOR PLAYING", 72f, Color.white);
             UIFactory.Place(finalTitle.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -30f), new Vector2(1000f, 90f));
-            finalCount = UIFactory.GlowText(fp.transform, "EndingCount", "", 54f, Palette.Gold);
+            finalCount = UIFactory.Heading(fp.transform, "EndingCount", "", 54f, Palette.Gold);
             UIFactory.Place(finalCount.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -118f), new Vector2(1000f, 66f));
             finalEnding = UIFactory.Text(fp.transform, "Ending", "", 38f, Palette.Magenta);
             UIFactory.Place(finalEnding.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -188f), new Vector2(1000f, 52f));
             finalStats = UIFactory.Text(fp.transform, "Stats", "", 30f, Color.white, TextAlignmentOptions.Center, FontStyles.Normal);
             UIFactory.Place(finalStats.rectTransform, UIFactory.TopCenter, UIFactory.TopCenter, new Vector2(0f, -250f), new Vector2(1000f, 230f));
-            Button rebroadcast = UIFactory.Button(fp.transform, "Rebroadcast", "REBROADCAST", 32f, OnRebroadcast, new Color(0.2f, 0.05f, 0.22f, 1f), Palette.Magenta);
+            Button rebroadcast = UIFactory.Button(fp.transform, "Rebroadcast", "REBROADCAST", 32f, OnRebroadcast);
+            UIFactory.Primary(rebroadcast);
             UIFactory.Place((RectTransform)rebroadcast.transform, UIFactory.BottomCenter, UIFactory.BottomCenter, new Vector2(-250f, 50f), new Vector2(460f, 110f));
             rebroadcastLabel = rebroadcast.GetComponentInChildren<TextMeshProUGUI>();
             Button keep = UIFactory.Button(fp.transform, "Keep", "KEEP LISTENING", 32f, OnKeepPlaying);
@@ -87,6 +88,7 @@ namespace SignalLost
             if (EndOfDayScreen.I != null && EndOfDayScreen.I.IsOpen) EndOfDayScreen.I.Close();
             if (SettingsScreen.I != null) SettingsScreen.I.Close();
             if (PauseMenu.I != null) PauseMenu.I.Close();
+            if (HUD.I != null) HUD.I.SetShown(false, false);
             StopAllCoroutines();
             StartCoroutine(Sequence(def));
         }
@@ -132,11 +134,11 @@ namespace SignalLost
             if (left > 0)
             {
                 finalMessage.text = (GameManager.I.LastEndingWasNew ? "You got Ending " + seen + "/" + total + "!" : "You have found " + seen + " of " + total + " endings.")
-                                    + " Spend your " + echoesNow + " Echoes in the upgrade tree, then dive back in to uncover the other " + (left == 1 ? "ending." : "endings.");
+                                    + "\nSpend " + echoesNow + " Echoes, then find the " + (left == 1 ? "last one." : "others.");
             }
             else
             {
-                finalMessage.text = "You found all " + total + " endings! Spend your " + echoesNow + " Echoes in the upgrade tree and keep the Chain open.";
+                finalMessage.text = "You found all " + total + " endings!";
             }
             finalStats.text = "Days  <b>" + (DayManager.I != null ? DayManager.I.Day : 0) + "</b>\n"
                             + "Static popped  <b>" + s.blobsPopped.ToString("N0") + "</b>\n"
@@ -309,6 +311,7 @@ namespace SignalLost
             UIFactory.Fade(finalGroup, false, 0.2f);
             UIFactory.Fade(group, false, 0.4f);
             backdrop.color = new Color(0.01f, 0.02f, 0.06f, 0f);
+            if (HUD.I != null) HUD.I.SetShown(true, false);
             GameManager.I.ContinueAfterEnding();
         }
     }

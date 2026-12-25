@@ -24,6 +24,7 @@ namespace SignalLost
         public static float ShakeIntensity { get { return Mathf.Clamp01(S.shake); } }
         public static bool Scientific { get { return S.notation == "scientific"; } }
         public static bool VacuumToggle { get { return S.vacuumMode == "toggle"; } }
+        public static bool Laptop { get { return S.controls == "laptop"; } }
         public static bool AutoCollectOffline { get { return S.autoCollectOffline; } }
         public static bool TutorialHints { get { return S.tutorialHints; } }
         public static bool Colorblind { get { return S.colorblind; } }

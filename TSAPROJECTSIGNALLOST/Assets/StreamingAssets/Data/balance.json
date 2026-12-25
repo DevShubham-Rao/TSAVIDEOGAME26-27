@@ -2,7 +2,7 @@
   "version": 2,
   "target_fps": 60,
   "play_plane_y": 1.5,
-  "data_value_scale": 4,
+  "data_value_scale": 3.0,
   "autosave_seconds": 30,
   "ending_antenna_level": 10,
   "stat_base": {
@@ -10,16 +10,16 @@
     "vacuum_radius": 1.0,
     "vacuum_capacity": 5,
     "compressor_size": 10,
-    "compressor_mult": 1.5,
+    "compressor_mult": 1.0,
     "spawn_rate": 1,
-    "max_blobs": 3,
+    "max_blobs": 5,
     "drone_count": 0,
     "drone_speed": 1,
     "drone_tank": 1,
-    "golden_chance": 0.01,
+    "golden_chance": 0.02,
     "golden_chance_pct": 0,
     "combo_window": 1.5,
-    "combo_cap": 2.5,
+    "combo_cap": 3,
     "antenna": 0,
     "antenna_data_mult": 1,
     "signal_strength": 0,
@@ -29,8 +29,8 @@
     "crit_bits_mult": 3,
     "chain_pop": 0,
     "shockwave": 0,
-    "shockwave_every": 25,
-    "shockwave_radius": 2,
+    "shockwave_every": 10,
+    "shockwave_radius": 2.0,
     "auto_pop": 0,
     "sweep_speed": 1,
     "bit_magnet": 0,
@@ -38,9 +38,8 @@
     "magnet_pulse": 0,
     "crunch_speed": 0,
     "overclock": 0,
-    "auto_feed": 0,
     "jackpot_chance": 0,
-    "jackpot_mult": 10,
+    "jackpot_mult": 4,
     "data_mult": 0,
     "event_reward_pct": 0,
     "event_timer_pct": 0,
@@ -50,11 +49,31 @@
     "start_data": 0,
     "prism_unlock": 0,
     "events_never_fail": 0,
-    "bits_per_pop": 0
+    "bits_per_pop": 0,
+    "chain_jumps": 0,
+    "shockwave_damage": 2,
+    "deadeye_every": 0,
+    "bonus_bit_chance": 0,
+    "magnet_pulse_interval": 10,
+    "magnet_pulse_distance": 2.0,
+    "universal_value": 1,
+    "night_storage_cap": 0,
+    "black_hole": 0,
+    "overcharge": 0,
+    "spectrum_bonus": 0,
+    "shift_cores": 0,
+    "first_puzzle_core": 0,
+    "static_green": 0,
+    "static_gold": 0,
+    "static_mega": 0,
+    "static_burst": 0,
+    "prism_visits": 0,
+    "prism_seconds": 0,
+    "prism_soft": 0
   },
   "spawn": {
-    "base_per_second": 0.33,
-    "initial_burst": 2,
+    "base_per_second": 0.6,
+    "initial_burst": 5,
     "hard_cap": 150,
     "edge_inset": 0.4,
     "wander_strength": 0.25
@@ -63,57 +82,58 @@
     {
       "id": "static",
       "color": "red",
-      "stability": 1,
+      "stability": 2,
       "value": 1,
-      "unlock_antenna": 0,
       "weight": 10,
       "speed": 0.42,
       "scale": 1.0,
       "behavior": "drift",
-      "bits": 1
+      "bits": 1,
+      "unlock_day": 1
     },
     {
       "id": "hum",
       "color": "blue",
-      "stability": 4,
-      "value": 3,
-      "unlock_antenna": 2,
+      "stability": 3,
+      "value": 2,
       "weight": 6,
       "speed": 0.46,
       "scale": 1.05,
       "behavior": "sine",
-      "bits": 3
+      "bits": 3,
+      "unlock_day": 2
     },
     {
       "id": "buzz",
       "color": "green",
-      "stability": 3,
-      "value": 5,
-      "unlock_antenna": 4,
+      "stability": 4,
+      "value": 4,
       "weight": 4,
       "speed": 0.5,
       "scale": 1.0,
       "behavior": "hop",
       "bits": 2,
       "split": 3,
-      "split_into": "static"
+      "split_into": "static",
+      "unlock_day": 3,
+      "unlock_stat": "static_green"
     },
     {
       "id": "prism",
       "color": "prism",
-      "stability": 8,
-      "value": 400,
-      "unlock_antenna": 1,
-      "weight": 0.5,
+      "stability": 12,
+      "value": 0,
+      "weight": 0,
       "speed": 0.35,
       "scale": 1.15,
       "behavior": "sine",
-      "bits": 4
+      "bits": 4,
+      "unlock_day": 1
     }
   ],
   "golden": {
     "stability": 1,
-    "value_mult_of_best": 15,
+    "value_mult_of_best": 6,
     "speed": 1.8,
     "escape_seconds": 6,
     "sparkle_interval": 0.08,
@@ -123,9 +143,8 @@
     "chance": 0.07,
     "scale": 2.0,
     "split_count": 4,
-    "stability": 15,
+    "stability": 12,
     "value": 20,
-    "unlock_antenna": 5,
     "split_child_scale": 0.8
   },
   "combo": {
@@ -142,11 +161,14 @@
   },
   "compressor": {
     "scale_per_level": 0.03,
+    "pressure_per_bit": 0.02,
     "glow_per_level": 0.12,
     "feed_radius": 1.3,
     "crunch_coins": 44,
     "crunch_windup": 0.45,
-    "max_visible_inside": 36
+    "max_visible_inside": 36,
+    "spectrum_two": 0.25,
+    "spectrum_three": 0.5
   },
   "sort": {
     "correct_mult": 3,
@@ -168,8 +190,7 @@
     "move_speed": 4.0,
     "hover_height": 0.9,
     "max": 25,
-    "act_range": 1.1,
-    "trail_from_level": 1
+    "act_range": 1.1
   },
   "click": {
     "pick_radius": 0.14,
@@ -183,40 +204,40 @@
   "days": {
     "last_call_seconds": 5,
     "title_card_seconds": 3,
-    "spawn_growth_per_day": 0.5,
-    "cap_growth_per_day": 0.5,
-    "golden_from_antenna": 3,
+    "spawn_growth_per_day": 0.08,
+    "cap_growth_per_day": 0.25,
     "lucky_shift_chance": 0.25,
     "lucky_shift_golden_mult": 2,
     "magnet_pulse_interval": 10,
     "magnet_pulse_distance": 2,
     "auto_pop_interval": 3,
     "overclock_seconds": 15,
-    "auto_feed_at": 0.8,
     "bit_magnet_speed": 0.35,
-    "target_days": 17,
+    "target_days": 15,
     "midpoint_antenna": 5,
-    "quest_golden_chance": 0.12
+    "quest_golden_chance": 0.12,
+    "golden_from_day": 3,
+    "both_static_antenna": 6
   },
   "bits": {
     "scale": 0.4,
     "spread": 0.7,
-    "golden_bits": 20,
+    "golden_bits": 12,
     "bob_amplitude": 0.05,
     "drift": 0.05
   },
   "tree": {
-    "column_spacing": 380,
-    "row_spacing": 112,
+    "row_spacing": 108,
     "node_size": 70,
-    "lane_spacing": 95
+    "lane_spacing": 120
   },
   "events": {
-    "interval_min": 35,
-    "interval_max": 70,
-    "first_delay": 22,
+    "interval_min": 20,
+    "interval_max": 26,
+    "first_delay": 14,
     "warning_seconds": 1.4,
-    "stamp_seconds": 1.3
+    "stamp_seconds": 1.3,
+    "max_per_shift": 3
   },
   "mail": {
     "flavor_min": 180,
@@ -226,7 +247,7 @@
     "typewriter_chars_per_second": 90
   },
   "prestige": {
-    "echoes_per_ending": 3,
+    "echoes_per_ending": 10,
     "first_ending_bonus": 5,
     "echo_per_day_under_target": 1
   },
@@ -355,5 +376,18 @@
     "mail_bounce_time": 0.6,
     "coin_sounds_per_second": 20,
     "emission_strength": 2.6
+  },
+  "burst": {
+    "chance": 0.08,
+    "radius": 2.6,
+    "scale": 1.25
+  },
+  "prism": {
+    "seconds": 35,
+    "layers": 3,
+    "bits_per_layer": 4,
+    "cores_per_layer": 6,
+    "max_layers": 5,
+    "scale": 2.1
   }
 }

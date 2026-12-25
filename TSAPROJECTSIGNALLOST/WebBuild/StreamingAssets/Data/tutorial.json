@@ -1,0 +1,371 @@
+{
+  "steps": [
+    {
+      "id": "pop_first",
+      "phase": "shift",
+      "speaker": "hale",
+      "text": "Click the Static until it pops.",
+      "target": "blob",
+      "wait_for": "blob_popped",
+      "count": 1,
+      "setup": {
+        "spawn": {
+          "color": "red",
+          "count": 1,
+          "scale": 1.8,
+          "where": "center",
+          "speed": 0.2
+        },
+        "disable": [
+          "spawns",
+          "events"
+        ]
+      },
+      "celebrate": "small",
+      "stamp": "POP!",
+      "praise": "That gem is a data bit."
+    },
+    {
+      "id": "pop_three",
+      "phase": "shift",
+      "speaker": "hale",
+      "text": "Pop these three.",
+      "target": "cluster",
+      "wait_for": "blob_popped",
+      "count": 3,
+      "setup": {
+        "spawn": {
+          "color": "red",
+          "count": 3,
+          "scale": 1.4,
+          "where": "cluster",
+          "speed": 0.2
+        },
+        "disable": [
+          "spawns",
+          "events"
+        ]
+      },
+      "celebrate": "small",
+      "stamp": "NICE",
+      "praise": "Adequate."
+    },
+    {
+      "id": "sweep_bits",
+      "phase": "shift",
+      "speaker": "hale",
+      "text": "Hold RIGHT mouse over the bits to sweep.",
+      "text_toggle": "Right-click near the bits to sweep them.",
+      "text_laptop": "Hold on empty space near the bits. Or hold SHIFT.",
+      "target": "bits",
+      "wait_for": "vacuum_held",
+      "count": 3,
+      "setup": {
+        "disable": [
+          "spawns",
+          "events"
+        ]
+      },
+      "celebrate": "small",
+      "stamp": "GOT 'EM!",
+      "praise": "Keep holding."
+    },
+    {
+      "id": "sort_crunch",
+      "phase": "shift",
+      "speaker": "hale",
+      "text": "Let go over the RED chute.",
+      "text_laptop": "Let go over the RED chute.",
+      "text_toggle": "Right-click the RED chute to drop them.",
+      "target": "chute:red",
+      "spotlight": true,
+      "radius": 120,
+      "wait_for": "crunch",
+      "count": 1,
+      "setup": {
+        "disable": [
+          "spawns",
+          "events"
+        ],
+        "compressor_capacity": 3
+      },
+      "celebrate": "huge",
+      "stamp": "CRUNCH!!",
+      "praise": "CRUNCH! Data for Earth."
+    },
+    {
+      "id": "clock_intro",
+      "phase": "shift",
+      "speaker": "hale",
+      "text": "Hit today's goal for a Signal Core.",
+      "target": "goal_card",
+      "wait_for": "seconds",
+      "count": 5,
+      "setup": {
+        "disable": [
+          "events"
+        ]
+      },
+      "celebrate": "none"
+    },
+    {
+      "id": "night_report",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Shift done. Here is your pay.",
+      "target": "continue_button",
+      "wait_for": "night_step",
+      "wait_param": "mail",
+      "count": 1,
+      "setup": {
+        "keep_alive": false
+      },
+      "celebrate": "none"
+    },
+    {
+      "id": "night_mail",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Answer your mail. Every reply has a price.",
+      "target": "night_mail",
+      "wait_for": "night_step",
+      "wait_param": "tree",
+      "count": 1,
+      "setup": {
+        "keep_alive": false
+      },
+      "celebrate": "none",
+      "timeout": 240
+    },
+    {
+      "id": "night_static",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Pick the next Static you want to catch.",
+      "target": "",
+      "wait_for": "upgrade_bought",
+      "upgrade": "static_pick_1",
+      "count": 1,
+      "setup": {
+        "keep_alive": false
+      },
+      "celebrate": "none",
+      "timeout": 240
+    },
+    {
+      "id": "night_tree",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Buy this to Increase Pop Power.",
+      "target": "node:pop_power_1",
+      "wait_for": "upgrade_bought",
+      "count": 1,
+      "setup": {
+        "keep_alive": false,
+        "ensure_data_for": "pop_power_1"
+      },
+      "celebrate": "none",
+      "timeout": 240,
+      "upgrade": "pop_power_1"
+    },
+    {
+      "id": "night_goal",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Antennas win the game. This shows the next one.",
+      "target": "goal_bar",
+      "wait_for": "seconds",
+      "count": 6,
+      "setup": {
+        "keep_alive": false
+      },
+      "celebrate": "none"
+    },
+    {
+      "id": "night_start",
+      "phase": "night",
+      "speaker": "hale",
+      "text": "Higher tiers cost much more. Save up for them.",
+      "target": "start_button",
+      "wait_for": "day_started",
+      "count": 1,
+      "setup": {
+        "keep_alive": false
+      },
+      "celebrate": "none",
+      "timeout": 600
+    }
+  ],
+  "tips": [
+    {
+      "id": "blue_unlock",
+      "trigger": "static_new",
+      "param": "blue",
+      "text": "BLUE Static! It drops 3 bits. BLUE chute.",
+      "target": "chutes",
+      "until": "seconds",
+      "duration": 7,
+      "glow_chutes": true
+    },
+    {
+      "id": "green_unlock",
+      "trigger": "static_new",
+      "param": "green",
+      "text": "GREEN splits into 3 reds. Great for combos.",
+      "target": "none",
+      "duration": 8
+    },
+    {
+      "id": "spectrum",
+      "trigger": "spectrum",
+      "text": "Mix 2 colors: +25%. All 3: +50%.",
+      "target": "compressor",
+      "duration": 8
+    },
+    {
+      "id": "wrong_chute",
+      "trigger": "wrong_sort",
+      "text": "Wrong chute. Match the colors.",
+      "target": "chutes",
+      "duration": 7
+    },
+    {
+      "id": "combo_mult",
+      "trigger": "combo_mult",
+      "text": "Combo! Every pop now drops more bits.",
+      "duration": 4
+    },
+    {
+      "id": "pressure",
+      "trigger": "pressure",
+      "text": "A fuller Compressor pays more.",
+      "target": "compressor",
+      "duration": 5
+    },
+    {
+      "id": "tank_full",
+      "trigger": "tank_full",
+      "text": "Tank full. Drop them in a chute.",
+      "target": "chutes",
+      "duration": 6
+    },
+    {
+      "id": "last_call",
+      "trigger": "last_call",
+      "text": "Last call! Bits on the floor are lost.",
+      "target": "chutes",
+      "duration": 5
+    },
+    {
+      "id": "first_drone",
+      "trigger": "node_bought",
+      "param": "drone_bay_1",
+      "text": "Your drone sorts loose bits.",
+      "target": "none",
+      "duration": 7
+    },
+    {
+      "id": "universal",
+      "trigger": "node_bought",
+      "param": "universal_chute",
+      "text": "One chute now takes every color.",
+      "target": "none",
+      "duration": 7
+    },
+    {
+      "id": "night_open_channel",
+      "trigger": "open_channel_mail",
+      "text": "Pink replies talk to the Static.",
+      "target": "none",
+      "duration": 7
+    },
+    {
+      "id": "first_golden",
+      "trigger": "golden_spawn",
+      "text": "GOLD! Pop it before it escapes.",
+      "target": "golden",
+      "until": "golden_popped",
+      "duration": 6,
+      "slowmo": 0.5,
+      "slowmo_scale": 0.25
+    },
+    {
+      "id": "event_solar_flare",
+      "trigger": "event",
+      "param": "solar_flare",
+      "text": "",
+      "until": "event_end"
+    },
+    {
+      "id": "event_power_surge",
+      "trigger": "event",
+      "param": "power_surge",
+      "text": "Solve puzzles to earn Signal Cores.",
+      "until": "event_end"
+    },
+    {
+      "id": "event_hull_leak",
+      "trigger": "event",
+      "param": "hull_leak",
+      "text": "",
+      "until": "event_end"
+    },
+    {
+      "id": "event_signal_rush",
+      "trigger": "event",
+      "param": "signal_rush",
+      "text": "",
+      "until": "event_end"
+    },
+    {
+      "id": "event_golden_swarm",
+      "trigger": "event",
+      "param": "golden_swarm",
+      "text": "",
+      "until": "event_end"
+    },
+    {
+      "id": "event_decode",
+      "trigger": "event",
+      "param": "decode",
+      "text": "A 3 means three of that shape.",
+      "until": "event_end"
+    },
+    {
+      "id": "event_tune",
+      "trigger": "event",
+      "param": "tune",
+      "text": "Lay your blue wave over the pink one.",
+      "until": "event_end"
+    },
+    {
+      "id": "mega_unlock",
+      "trigger": "static_new",
+      "param": "mega",
+      "text": "MEGA Static! Huge, and it splits into 4.",
+      "target": "none",
+      "duration": 8
+    },
+    {
+      "id": "prism_unlock",
+      "trigger": "static_new",
+      "param": "prism",
+      "text": "A Prism! Sort the colors it shows to crack it.",
+      "target": "none",
+      "duration": 8
+    },
+    {
+      "id": "burst_unlock",
+      "trigger": "static_new",
+      "param": "burst",
+      "text": "BURST Static! It pops everything around it.",
+      "target": "none",
+      "duration": 8
+    }
+  ],
+  "nudges": [
+    "Today, Technician.",
+    "The Static will not pop itself.",
+    "Earth is watching. Probably."
+  ]
+}

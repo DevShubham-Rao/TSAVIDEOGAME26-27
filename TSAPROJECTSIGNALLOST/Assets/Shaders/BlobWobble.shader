@@ -1,7 +1,7 @@
 // SPEC-ASSUMPTION: hand-written URP HLSL instead of SG_BlobWobble.shadergraph so it can be authored as text.
 // Two looks share one shader so every blob stays one cheap draw:
-//   _Mode 0 = STATIC: wobbling blob wearing flickering black/white TV snow, scanlines and a rolling bar,
-//                      with a soft colored rim so its color still reads.
+//   _Mode 0 = STATIC: wobbling charged core with crackling veins, a colored rim and short bursts of TV snow,
+//                      so it still reads as signal noise.
 //   _Mode 1 = BIT:    a crisp spinning octahedron gem, flat-shaded facets, white-hot core, HDR glow (bloom).
 Shader "SignalLost/BlobWobble"
 {
@@ -99,6 +99,7 @@ Shader "SignalLost/BlobWobble"
                     float3 dir = normalize(v.positionOS.xyz);
                     float l1 = abs(dir.x) + abs(dir.y) + abs(dir.z);
                     p = dir / max(l1, 0.0001) * length(v.positionOS.xyz) * 1.45;
+                    if (_Rainbow > 0.1) p.y *= 1.55; // the Prism is a tall crystal
                     float spin = _Time.y * 2.4 + _Phase;
                     p = RotY(p, spin);
                     n = RotY(dir, spin);
@@ -142,21 +143,41 @@ Shader "SignalLost/BlobWobble"
                     half3 body = baseCol * (0.6 + 1.0 * facet) * (1.0 + _EmissionStrength * 0.38 * pulse);
                     half3 hot = lerp(baseCol, half3(1, 1, 1), 0.4) * core * (0.7 + _EmissionStrength * 0.2);
                     half3 col = body + hot + _Flash * 1.6;
+                    if (_Rainbow > 0.1)
+                    {
+                        // Prism: cut glass. Each face has its own slice of the rainbow, over the color it wants.
+                        half3 face = Hue(_Time.y * 0.12 + dot(nf, float3(0.9, 0.5, 0.7)) * 0.55 + i.positionOS.y * 0.4);
+                        col = lerp(face, baseCol, 0.45) * (0.25 + 1.0 * facet) + baseCol * core * 0.35
+                            + face * pow(1.0 - saturate(dot(nf, viewDir)), 1.5) * 1.6 + _Flash * 1.6;
+                    }
                     return half4(col, 1.0);
                 }
 
-                // ---- STATIC: TV snow ----
+                // ---- STATIC: charged jelly core, crackling veins, short bursts of TV snow ----
+                Light L = GetMainLight();
+                float ndl = saturate(dot(n, L.direction)) * 0.6 + 0.4;
+                float fres = 1.0 - saturate(dot(n, viewDir));
+                float3 q = i.positionOS * 3.2;
+                float t = _Time.y * 1.6 + fmod(_Phase, 13.0);
+                // Veins: thin bright lines where two moving fields cross zero.
+                float f1 = sin(q.x * 2.1 + sin(q.y * 1.7 + t) * 1.5 + t) + sin(q.z * 2.3 + sin(q.x * 1.3 - t * 0.8) * 1.4 - t * 0.7);
+                float f2 = sin(q.y * 3.1 + sin(q.z * 2.2 + t * 1.3) * 1.2 - t * 1.1);
+                float vein = max(smoothstep(0.16, 0.0, abs(f1)), smoothstep(0.1, 0.0, abs(f2)) * 0.6);
+                float flick = 0.75 + 0.25 * sin(_Time.y * 37.0 + _Phase * 5.0);
+                half3 body = lerp(baseCol * (0.35 + 0.65 * ndl), baseCol * 0.22, fres * 0.6) * (0.8 + _EmissionStrength * 0.12);
+                half3 col = body
+                          + lerp(baseCol, half3(1, 1, 1), 0.6) * vein * flick * (0.8 + _EmissionStrength * 0.35)
+                          + baseCol * _EmissionStrength * pow(fres, _RimPower) * 0.9;
+                float3 h = normalize(L.direction + viewDir);
+                col += pow(saturate(dot(n, h)), 48.0) * 0.8;
+                // About 10% of the time a band of TV snow rolls through: it is still Static.
+                float glitch = step(0.9, frac(_Time.y * 0.45 + frac(_Phase * 0.137)));
                 float2 px = floor(i.positionCS.xy / 3.0);
                 float frame = fmod(floor(_Time.y * 30.0), 61.0);
                 float nz = Hash21(fmod(px, 509.0) + frame * float2(13.7, 7.1) + fmod(_Phase, 13.0));
-                half g = nz > 0.5 ? lerp(0.55, 1.0, (nz - 0.5) * 2.0) : lerp(0.0, 0.22, nz * 2.0);
-                half scan = fmod(px.y, 2.0) < 1.0 ? 1.0 : 0.62;
-                float band = smoothstep(0.0, 0.12, frac(i.positionWS.y * 0.9 - _Time.y * 0.8));
-                g *= scan * (0.82 + 0.38 * (1.0 - band));
-                // Faint color tint plus a colored rim so red / blue / green / gold Static stay readable.
-                float rim = pow(1.0 - saturate(dot(n, viewDir)), _RimPower);
-                half3 tint = lerp(half3(1, 1, 1), baseCol * 1.7, 0.32);
-                half3 col = g * tint + baseCol * _EmissionStrength * rim * 0.55 + _Flash * 1.4;
+                float band = step(0.5, frac(i.positionOS.y * 6.0 + _Time.y * 4.0));
+                col = lerp(col, nz * lerp(half3(1, 1, 1), baseCol * 1.7, 0.35) * 1.3, glitch * band * 0.85);
+                col += _Flash * 1.4;
                 return half4(col, 1.0);
             }
             ENDHLSL

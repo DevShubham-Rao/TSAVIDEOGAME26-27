@@ -26,8 +26,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _RimPower: 3
-    - _RimStrength: 0.8
+    - _RimStrength: 0.5
     m_Colors:
-    - _BaseColor: {r: 0.95, g: 0.75, b: 0.6, a: 0.35}
-    - _RimColor: {r: 1, g: 0.85, b: 0.7, a: 1}
+    - _BaseColor: {r: 0.7, g: 0.85, b: 1, a: 0.12}
+    - _RimColor: {r: 0.75, g: 0.9, b: 1, a: 1}
   m_BuildTextureStacks: []

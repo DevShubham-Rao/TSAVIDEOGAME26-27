@@ -39,6 +39,10 @@ namespace SignalLost
             d["whoosh"] = Make("whoosh", 0.35f, Whoosh);
             d["absorb"] = Make("absorb", 0.25f, Absorb);
             d["blip"] = Make("blip", 0.07f, Blip);
+            d["prism_in"] = Make("prism_in", 1.3f, t => Glass(t, 0.11f, 76, 83, 88, 95));
+            d["prism_crack"] = Make("prism_crack", 0.5f, t => Noise() * Env(t, 0f, 0.03f) * 0.7f + Bell(t, Note(91), 0.16f) + 0.6f * Bell(t, Note(96), 0.1f));
+            d["prism_core"] = Make("prism_core", 1.8f, t => Glass(t, 0.09f, 72, 76, 79, 84, 88, 91, 96));
+            d["tier_up"] = Make("tier_up", 1.1f, t => Glass(t, 0.1f, 60, 67, 72, 76) + 0.5f * Sine(t, Note(48)) * Env(t, 0.01f, 0.35f));
             return d;
         }
 
@@ -124,6 +128,14 @@ namespace SignalLost
         }
 
         private static float Note(int midi) { return 440f * Mathf.Pow(2f, (midi - 69) / 12f); }
+
+        /// <summary>Glass bells one after another, each ringing on.</summary>
+        private static float Glass(float t, float step, params int[] notes)
+        {
+            float v = 0f;
+            for (int i = 0; i < notes.Length; i++) if (t >= i * step) v += Bell(t - i * step, Note(notes[i]), 0.45f) * 0.5f;
+            return v;
+        }
 
         // ---------- recipes ----------
 

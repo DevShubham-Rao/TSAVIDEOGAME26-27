@@ -39,6 +39,22 @@ namespace SignalLost
 
         /// <summary>Temporary capacity used by the tutorial's first crunch (0 = use the upgrade stat).</summary>
         public int CapacityOverride { get; set; }
+
+        /// <summary>Pressure: every bit in a crunch adds +2%, so a bigger Compressor pays more per bit (10 bits x1.2, 20 bits x1.4).</summary>
+        public static double PressureMult(int bits) { return 1d + Balance.B.compressor.pressurePerBit * bits; }
+        public double Pressure { get { return PressureMult(count); } }
+
+        private readonly bool[] colorsInside = new bool[3];
+        public bool HasColor(BlobColor c) { int i = ColorSlot(c); return i >= 0 && colorsInside[i]; }
+        /// <summary>Different colors inside right now (red, blue, green). Mixed loads earn the Spectrum bonus.</summary>
+        public int ColorCount { get { return (colorsInside[0] ? 1 : 0) + (colorsInside[1] ? 1 : 0) + (colorsInside[2] ? 1 : 0); } }
+        /// <summary>Colors in the crunch that just paid out.</summary>
+        public int LastSpectrum { get; private set; }
+
+        private static int ColorSlot(BlobColor c)
+        {
+            return c == BlobColor.Red ? 0 : (c == BlobColor.Blue ? 1 : (c == BlobColor.Green ? 2 : -1));
+        }
         public int Capacity { get { return CapacityOverride > 0 ? CapacityOverride : GameStats.CompressorCapacity; } }
 
         /// <summary>Crunches now if the current contents already meet the threshold.</summary>
@@ -67,7 +83,7 @@ namespace SignalLost
 
         private float ScaleFactor
         {
-            get { return 1f + Balance.B.compressor.scalePerLevel * (SkillTree.I != null ? SkillTree.I.TierCount("compressor_size") : 0); }
+            get { return 1f + Balance.B.compressor.scalePerLevel * Mathf.Clamp((GameStats.CompressorCapacity - 10) / 5, 0, 3); }
         }
 
         /// <summary>Clears anything left inside without paying (a new day starts empty).</summary>
@@ -82,6 +98,7 @@ namespace SignalLost
             queued.Clear();
             count = 0;
             storedValue = 0d;
+            System.Array.Clear(colorsInside, 0, 3);
         }
 
         /// <summary>Last call: crunch whatever is inside, even if it is not full.</summary>
@@ -109,6 +126,8 @@ namespace SignalLost
         {
             count++;
             storedValue += b.BaseValue;
+            int slot = ColorSlot(b.Color);
+            if (slot >= 0) colorsInside[slot] = true;
             if (visibleInside.Count < Balance.B.compressor.maxVisibleInside && interior != null)
             {
                 Vector2 r = Random.insideUnitCircle * interiorRadius;
@@ -126,7 +145,6 @@ namespace SignalLost
         {
             if (crunching) return;
             int threshold = Capacity;
-            if (GameStats.AutoFeed && CapacityOverride <= 0) threshold = Mathf.Max(1, Mathf.CeilToInt(Capacity * Balance.B.days.autoFeedAt));
             if (count >= threshold) StartCoroutine(Crunch());
         }
 
@@ -148,16 +166,21 @@ namespace SignalLost
             double jackpotChance = GameStats.JackpotChance;
             bool jackpot = jackpotChance > 0d && Random.value < jackpotChance;
             double jackpotMult = jackpot ? GameStats.JackpotMult : 1d;
+            LastSpectrum = ColorCount;
+            double spectrum = GameStats.SpectrumMult(LastSpectrum);
             // Combos already paid out as extra bits when the Static was popped, so they are not counted again here.
             double payout = storedValue * GameStats.CompressorMult * GameStats.GlobalMult
-                          * GameStats.CrunchBuffMult * jackpotMult;
+                          * GameStats.CrunchBuffMult * jackpotMult * PressureMult(count) * spectrum;
 
             Vector3 mouth = Mouth;
             AudioManager.Play("crunch");
             AudioManager.Play("coin_shower", 1f, 0.8f);
-            Juice.Shake(B.juice.crunchShakeAmp * (jackpot ? 1.8f : 1f), B.juice.crunchShakeTime);
-            Juice.PunchScale(visual != null ? visual : transform, 1.22f, 0.3f);
-            VFXPlayer.Shockwave(transform.position + Vector3.up * 0.1f, 2.4f, Color.white);
+            // Bigger loads hit harder: shake, punch and shockwave all grow with Pressure.
+            float pressure = (float)PressureMult(count);
+            Juice.Shake(B.juice.crunchShakeAmp * pressure * (jackpot ? 1.8f : 1f), B.juice.crunchShakeTime);
+            Juice.PunchScale(visual != null ? visual : transform, 1.12f + 0.1f * pressure, 0.3f);
+            VFXPlayer.Shockwave(transform.position + Vector3.up * 0.1f, 2f * pressure, Color.white);
+            VFXPlayer.Sparkle(mouth, Mathf.RoundToInt(12 * pressure), Palette.Gold);
             VFXPlayer.Pop(mouth, Color.white, 40);
             foreach (Blob b in visibleInside) VFXPlayer.Pop(b.Position, BlobActions.ColorOf(b), 6);
             if (jackpot)
@@ -168,13 +191,24 @@ namespace SignalLost
             }
             GameManager.I.Earn(payout, mouth, B.compressor.crunchCoins + (jackpot ? 30 : 0), true);
             Juice.FloatText(mouth + Vector3.up * 0.6f, "+" + NumberFormat.Format(payout), jackpot ? Palette.Gold : Palette.Cyan, 1.8f);
+            if (spectrum > 1.001d)
+            {
+                Juice.FloatText(mouth + Vector3.up * 1.6f, (LastSpectrum >= 3 ? "FULL SPECTRUM +" : "2 COLORS +") + Mathf.RoundToInt((float)(spectrum - 1d) * 100f) + "%", LastSpectrum >= 3 ? Palette.Magenta : Palette.Gold, LastSpectrum >= 3 ? 1.5f : 1.1f);
+                if (LastSpectrum >= 3)
+                {
+                    AudioManager.Play("arpeggio", 1.1f, 0.6f);
+                    foreach (BlobColor sc in new[] { BlobColor.Red, BlobColor.Blue, BlobColor.Green }) VFXPlayer.Pop(mouth, Palette.ForBlob(sc), 14);
+                }
+            }
             GameManager.I.Tracking.crunches++;
+            GameManager.I.Tracking.bitsCrunched += count;
             EventBus.RaiseCrunched(payout);
 
             foreach (Blob b in visibleInside) BlobSpawner.I.Despawn(b);
             visibleInside.Clear();
             count = 0;
             storedValue = 0d;
+            System.Array.Clear(colorsInside, 0, 3);
             whiteGlow = 1.6f;
             crunching = false;
 

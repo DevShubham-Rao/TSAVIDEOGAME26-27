@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SignalLost
 {
     /// <summary>
-    /// Procedural UI sprites: rounded panels, hexagons, rings, glows, ~25 icons and the 3 sender portraits.
+    /// Procedural UI sprites: cut-corner metal plates, hexagons, rings, glows, ~25 icons and the 3 sender portraits.
     /// Drawn once with anti-aliased signed-distance shapes and cached. Replace with real art any time.
     /// </summary>
     public static class UISprites
@@ -15,12 +15,16 @@ namespace SignalLost
         private static void ResetStatics()
         {
             cache.Clear();
+            artCache.Clear();
             glyphTextures.Clear();
         }
 
-        public static Sprite RoundedFill { get { return Get("rounded_fill", () => Rounded(64, 14f, -1f), 18); } }
-        public static Sprite RoundedBorder { get { return Get("rounded_border", () => Rounded(64, 14f, 3f), 18); } }
-        public static Sprite RoundedSmallFill { get { return Get("rounded_small_fill", () => Rounded(32, 7f, -1f), 9); } }
+        /// <summary>The station plate: two opposite corners cut off, the other two nicked.</summary>
+        public static Sprite PlateFill { get { return Get("plate_fill", () => Plate(64, 16f, 3f, -1f), 20); } }
+        public static Sprite PlateBorder { get { return Get("plate_border", () => Plate(64, 16f, 3f, 2.4f), 20); } }
+        public static Sprite PlateSmall { get { return Get("plate_small", () => Plate(32, 6f, 1.5f, -1f), 9); } }
+        /// <summary>Hazard tape (tiled).</summary>
+        public static Sprite Stripes { get { return Get("stripes", StripeTex, 0); } }
         public static Sprite Square { get { return Get("square", () => Solid(8), 0); } }
         public static Sprite Circle { get { return Get("circle", () => Disk(128, 0.5f, -1f), 0); } }
         public static Sprite Ring { get { return Get("ring", () => Disk(128, 0.5f, 0.07f), 0); } }
@@ -109,7 +113,7 @@ namespace SignalLost
             if (cache.TryGetValue(key, out Sprite s) && s != null) return s;
             Texture2D tex = make();
             tex.name = "UI_" + key;
-            tex.wrapMode = key == "scanlines" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            tex.wrapMode = key == "scanlines" || key == "stripes" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             tex.filterMode = FilterMode.Bilinear;
             tex.Apply(false, true);
             s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
@@ -134,6 +138,14 @@ namespace SignalLost
             return t;
         }
 
+        /// <summary>Distance to a square with cut corners: "cut" at top right and bottom left, "nick" at the others.</summary>
+        private static float PlateSdf(float px, float py, float half, float cut, float nick)
+        {
+            float d = Mathf.Max(Mathf.Abs(px), Mathf.Abs(py)) - half;
+            d = Mathf.Max(d, (Mathf.Abs(px + py) - (2f * half - cut)) * 0.7071f);
+            return Mathf.Max(d, (Mathf.Abs(px - py) - (2f * half - nick)) * 0.7071f);
+        }
+
         private static float RoundedSdf(float px, float py, float hw, float hh, float r)
         {
             float qx = Mathf.Abs(px) - (hw - r);
@@ -142,7 +154,22 @@ namespace SignalLost
             return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
         }
 
-        private static Texture2D Rounded(int n, float radius, float thickness)
+        private static Texture2D StripeTex()
+        {
+            const int n = 64;
+            Texture2D t = NewTex(n, n);
+            Color32[] px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float k = Mathf.Abs(((x + y) % n) - n * 0.5f); // 0 to 32 across one stripe pair
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01((k - 16f) * 0.7f + 0.5f) * 255f));
+                }
+            t.SetPixels32(px);
+            return t;
+        }
+
+        private static Texture2D Plate(int n, float cut, float nick, float thickness)
         {
             Texture2D t = NewTex(n, n);
             Color32[] px = new Color32[n * n];
@@ -151,7 +178,7 @@ namespace SignalLost
             {
                 for (int x = 0; x < n; x++)
                 {
-                    float d = RoundedSdf(x + 0.5f - h, y + 0.5f - h, h - 1f, h - 1f, radius);
+                    float d = PlateSdf(x + 0.5f - h, y + 0.5f - h, h - 1f, cut, nick);
                     float a = Mathf.Clamp01(0.5f - d);
                     if (thickness > 0f) a *= Mathf.Clamp01(d + thickness + 0.5f);
                     px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
@@ -275,7 +302,49 @@ namespace SignalLost
         public static Sprite Icon(string id)
         {
             if (string.IsNullOrEmpty(id)) id = "star";
+            Sprite art = Art("Icons/" + ArtId(id));
+            if (art != null) return art;
             return Get("icon_" + id, () => PaintIcon(id), 0);
+        }
+
+        /// <summary>True when the icon is full-color painted art (callers must not tint it).</summary>
+        public static bool IsArt(string id)
+        {
+            return Art("Icons/" + ArtId(string.IsNullOrEmpty(id) ? "star" : id)) != null;
+        }
+
+        /// <summary>The tint a caller should use: painted art keeps its own colors, flat glyphs take the color.</summary>
+        public static Color IconTint(string id, Color c)
+        {
+            return IsArt(id) ? new Color(1f, 1f, 1f, c.a) : c;
+        }
+
+        // Upgrade and buff ids that share one painting.
+        private static string ArtId(string id)
+        {
+            switch (id)
+            {
+                case "click_data": return "pop";
+                case "crunch_payout": return "crunch";
+                case "extra_drones": return "drone";
+                case "sort_mult": return "sort";
+                case "luck": return "lucky";
+                case "golden_hour": return "gold";
+                default: return id;
+            }
+        }
+
+        private static readonly Dictionary<string, Sprite> artCache = new Dictionary<string, Sprite>();
+
+        /// <summary>Painted PNG from Resources/Art (null if there is none, so the procedural shape is used).</summary>
+        private static Sprite Art(string path)
+        {
+            if (artCache.TryGetValue(path, out Sprite s)) return s;
+            Texture2D tex = Resources.Load<Texture2D>("Art/" + path);
+            s = tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect) : null;
+            if (s != null) s.name = path;
+            artCache[path] = s;
+            return s;
         }
 
         private static Texture2D PaintIcon(string id)
@@ -446,6 +515,8 @@ namespace SignalLost
 
         public static Sprite Portrait(string id)
         {
+            Sprite art = Art("Portraits/" + (id ?? "unknown"));
+            if (art != null) return art;
             return Get("portrait_" + (id ?? "unknown"), () => PaintPortrait(id), 0);
         }
 

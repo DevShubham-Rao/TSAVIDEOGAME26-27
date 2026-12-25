@@ -99,7 +99,7 @@ namespace SignalLost
         {
             float now = Time.unscaledTime;
             float scale = 1f;
-            if (Paused) scale = 0f;
+            if (Paused || EventDirector.I != null && EventDirector.I.WorldFrozen) scale = 0f;
             else if (now < hitstopUntil) scale = hitstopScale;
             else if (now < slowUntil) scale = slowScale;
             scale *= speedMultiplier;

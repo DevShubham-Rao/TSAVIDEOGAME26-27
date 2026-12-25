@@ -152,10 +152,27 @@ namespace SignalLost
             int n = Mathf.Min(count, GameStats.MaxBlobs) - FieldCount();
             for (int i = 0; i < n; i++)
             {
-                Blob b = SpawnRandom(false);
+                forcedType = i < 2 ? NewToday() : null;
+                forceMega = i == 0 && IsNew("mega");
+                forceBurst = i == 1 && IsNew("burst");
+                Blob b = SpawnRandom(i == 0 && IsNew("gold"));
+                forcedType = null;
+                forceMega = forceBurst = false;
                 if (b != null) b.transform.position = RandomInteriorPoint();
             }
         }
+
+        private BlobTypeDef forcedType;
+        private bool forceMega, forceBurst;
+
+        /// <summary>The color that debuts today, so a new color is always on screen when Hale introduces it.</summary>
+        private static BlobTypeDef NewToday()
+        {
+            foreach (BlobTypeDef t in Balance.B.blobs) if (t.id != "static" && t.id != "prism" && IsNew(t.color)) return t;
+            return null;
+        }
+
+        private static bool IsNew(string kind) { return DayManager.I != null && DayManager.I.NewStatic.Contains(kind); }
 
         /// <summary>Removes every blob on the field (not inside the Compressor). Used by the tutorial.</summary>
         public void ClearField()
@@ -294,7 +311,7 @@ namespace SignalLost
             BalanceData b = Balance.B;
             if (Active.Count >= b.spawn.hardCap + 60) return null;
             bool golden = forceGolden || UnityEngine.Random.value < GameStats.GoldenChance;
-            if (golden && !forceGolden && !GameStats.GoldUnlockedByAntenna)
+            if (golden && !forceGolden && !GameStats.GoldFound)
             {
                 // Before Antenna 3 a mail deal opens Gold: exactly one shows up that day (a first sighting, not a jackpot).
                 if (questGoldToday >= 1) golden = false;
@@ -309,14 +326,18 @@ namespace SignalLost
             float scale = 1f;
             int stability = type.stability;
             double value = type.value;
-            if (type.id != "prism" && GameStats.Antenna >= b.mega.unlockAntenna && UnityEngine.Random.value < b.mega.chance)
+            if (type.id != "prism" && GameStats.MegaUnlocked && (forceMega || UnityEngine.Random.value < b.mega.chance))
             {
                 mega = true;
                 scale = b.mega.scale;
                 stability = b.mega.stability;
                 value = b.mega.value;
             }
-            return Spawn(type, color, false, mega, scale, stability, value * b.dataValueScale, RandomEdgePoint());
+            bool burst = !mega && GameStats.BurstUnlocked && (forceBurst || UnityEngine.Random.value < b.burst.chance);
+            if (burst) scale = b.burst.scale;
+            Blob spawned = Spawn(type, color, false, mega, scale, stability, value * b.dataValueScale, RandomEdgePoint());
+            if (spawned != null) spawned.IsBurst = burst;
+            return spawned;
         }
 
         public Blob SpawnGolden(Vector3 pos, bool eventBlob)
@@ -362,6 +383,7 @@ namespace SignalLost
 
         private BlobTypeDef PickType()
         {
+            if (forcedType != null) return forcedType;
             float total = 0f;
             foreach (BlobTypeDef t in Balance.B.blobs) if (GameStats.IsUnlocked(t)) total += t.weight;
             if (total <= 0f) return Balance.B.blobs.Count > 0 ? Balance.B.blobs[0] : null;

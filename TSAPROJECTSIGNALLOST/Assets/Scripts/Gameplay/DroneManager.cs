@@ -36,7 +36,7 @@ namespace SignalLost
 
         private void OnUpgrade(string id, int level)
         {
-            if (id == "drone_count") Sync();
+            Sync();
         }
 
         public void Pause(float seconds)

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SignalLost
 {
     /// <summary>
-    /// Relay Station Omega. The antenna root stacks one StationSegment per Antenna level and the dish rides
+    /// Halcyon Station. The antenna root stacks one StationSegment per Antenna level and the dish rides
     /// on top, so the station visibly grows as you upgrade.
     /// </summary>
     public class Station : MonoBehaviour
@@ -37,16 +37,24 @@ namespace SignalLost
         private void OnEnable()
         {
             EventBus.UpgradeBought += OnUpgrade;
+            EventBus.DayStarted += OnDayStarted;
         }
 
         private void OnDisable()
         {
             EventBus.UpgradeBought -= OnUpgrade;
+            EventBus.DayStarted -= OnDayStarted;
         }
 
         private void OnUpgrade(string id, int level)
         {
-            if (id == "antenna") SetLevel(level, false);
+            if (id == "antenna_10") SetLevel(GameStats.Antenna, false); // the finale starts right after this one
+        }
+
+        /// <summary>Antennas bought last night go up at the start of the shift, where you can see it.</summary>
+        private void OnDayStarted(int day)
+        {
+            if (GameStats.Antenna != segments.Count) SetLevel(GameStats.Antenna, false);
         }
 
         public void SetLevel(int level, bool instant)

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine.TextCore.LowLevel;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -23,7 +25,86 @@ namespace SignalLost.EditorTools
 
         private static Material mBlobRed, mBlobBlue, mBlobGreen, mBlobGold;
         private static Material mMoon, mStation, mStationDark, mGlowCyan, mGlass, mFill, mCoin, mChute, mChuteRim, mSolar;
+        private static Material mKitAccent, mKitMid, mRock, mCrystal, mSpark;
         private static Material mPlanet, mPlanetRing, mSky, mParticle, mParticleRing, mParticleSquare, mLine, mEyeWhite, mEyeBlack;
+
+        /// <summary>Bakes the nebula noise that Skybox.shader samples. Only needed again if the noise below changes.</summary>
+        [MenuItem("Tools/Bake Sky")]
+        public static void BakeSky()
+        {
+            const int size = 256;
+            const string path = MaterialDir + "/T_NebulaNoise.asset";
+            Cubemap cube = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            if (cube == null)
+            {
+                cube = new Cubemap(size, TextureFormat.RGHalf, false) { name = "T_NebulaNoise", filterMode = FilterMode.Bilinear };
+                Color[] px = new Color[size * size];
+                for (int face = 0; face < 6; face++)
+                {
+                    for (int y = 0; y < size; y++)
+                    {
+                        for (int x = 0; x < size; x++)
+                        {
+                            float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
+                            Vector3 d;
+                            switch ((CubemapFace)face)
+                            {
+                                case CubemapFace.PositiveX: d = new Vector3(1f, -v, -u); break;
+                                case CubemapFace.NegativeX: d = new Vector3(-1f, -v, u); break;
+                                case CubemapFace.PositiveY: d = new Vector3(u, 1f, v); break;
+                                case CubemapFace.NegativeY: d = new Vector3(u, -1f, -v); break;
+                                case CubemapFace.PositiveZ: d = new Vector3(u, -v, 1f); break;
+                                default: d = new Vector3(-u, -v, -1f); break;
+                            }
+                            d.Normalize();
+                            px[y * size + x] = new Color(SkyFbm(d * 2.2f), SkyFbm(d * 3.7f + new Vector3(5.2f, 1.3f, 0f)), 0f);
+                        }
+                    }
+                    cube.SetPixels(px, (CubemapFace)face);
+                }
+                cube.Apply(false, false);
+                AssetDatabase.CreateAsset(cube, path);
+                AssetDatabase.SaveAssets();
+                cube = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            }
+            Material sky = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + "/M_Skybox.mat");
+            sky.SetTexture("_NebulaNoise", cube);
+            Debug.Log("[Signal Lost] Sky baked: " + sky.GetTexture("_NebulaNoise"));
+            EditorUtility.SetDirty(sky);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static float SkyFbm(Vector3 p)
+        {
+            float v = 0f, a = 0.5f;
+            for (int k = 0; k < 5; k++)
+            {
+                v += a * SkyNoise(p);
+                p = p * 2.03f + new Vector3(1.7f, 9.2f, 3.1f);
+                a *= 0.5f;
+            }
+            return v;
+        }
+
+        private static float SkyNoise(Vector3 p)
+        {
+            Vector3 i = new Vector3(Mathf.Floor(p.x), Mathf.Floor(p.y), Mathf.Floor(p.z));
+            Vector3 f = p - i;
+            f = new Vector3(f.x * f.x * (3f - 2f * f.x), f.y * f.y * (3f - 2f * f.y), f.z * f.z * (3f - 2f * f.z));
+            float r = 0f;
+            for (int c = 0; c < 8; c++)
+            {
+                int x = c & 1, y = (c >> 1) & 1, z = c >> 2;
+                r += SkyHash(i + new Vector3(x, y, z)) * (x == 1 ? f.x : 1f - f.x) * (y == 1 ? f.y : 1f - f.y) * (z == 1 ? f.z : 1f - f.z);
+            }
+            return r;
+        }
+
+        private static float SkyHash(Vector3 p)
+        {
+            float x = Mathf.Repeat(p.x * 0.3183099f + 0.1f, 1f) * 17f, y = Mathf.Repeat(p.y * 0.3183099f + 0.1f, 1f) * 17f, z = Mathf.Repeat(p.z * 0.3183099f + 0.1f, 1f) * 17f;
+            return Mathf.Repeat(x * y * z * (x + y + z), 1f);
+        }
 
         [MenuItem("Tools/Build Placeholder Models")]
         public static void BuildAll()
@@ -184,6 +265,59 @@ namespace SignalLost.EditorTools
             return go;
         }
 
+        private const string KitDir = "Assets/Models/SpaceKit/";
+
+        /// <summary>
+        /// Places a Kenney Space Kit model (CC0) so its footprint (or height) is `size` and its base sits on `pos`,
+        /// recolored with the game's own materials by the kit's material names.
+        /// </summary>
+        private static GameObject Kit(string model, Transform parent, Vector3 pos, float size, float yaw = 0f, bool byHeight = false)
+        {
+            GameObject src = AssetDatabase.LoadAssetAtPath<GameObject>(KitDir + model + ".fbx");
+            if (src == null) { Debug.LogWarning("[Signal Lost] Kit model missing: " + model); return null; }
+            GameObject holder = new GameObject(model);
+            GameObject inst = (GameObject)Object.Instantiate(src, holder.transform, false);
+            foreach (Collider c in inst.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            Renderer[] rs = inst.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) { Object.DestroyImmediate(holder); return null; }
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs)
+            {
+                b.Encapsulate(r.bounds);
+                Material[] mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = KitMaterial(mats[i] != null ? mats[i].name : "");
+                r.sharedMaterials = mats;
+            }
+            float scale = size / Mathf.Max(0.001f, byHeight ? b.size.y : Mathf.Max(b.size.x, b.size.z));
+            inst.transform.localPosition -= new Vector3(b.center.x, b.min.y, b.center.z);
+            holder.transform.SetParent(parent, false);
+            holder.transform.localPosition = pos;
+            holder.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            holder.transform.localScale = Vector3.one * scale;
+            return holder;
+        }
+
+        /// <summary>World bounds of a placed kit model (prefab roots sit at the origin while building, so world = local).</summary>
+        private static Bounds KitBounds(GameObject go)
+        {
+            if (go == null) return new Bounds(Vector3.up, Vector3.one);
+            Renderer[] rs = go.GetComponentsInChildren<Renderer>();
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        private static Material KitMaterial(string kitName)
+        {
+            if (kitName.StartsWith("metalRed")) return mKitAccent;
+            if (kitName.StartsWith("metalDark")) return mKitMid;
+            if (kitName.StartsWith("metal")) return mStation;
+            if (kitName.StartsWith("dark")) return mStationDark;
+            if (kitName.StartsWith("crystal")) return mCrystal;
+            if (kitName.StartsWith("rock")) return mRock;
+            return mStation;
+        }
+
         private static Transform Child(string name, Transform parent, Vector3 pos)
         {
             GameObject go = new GameObject(name);
@@ -284,14 +418,28 @@ namespace SignalLost.EditorTools
                 m.SetColor("_RimColor", cyan * 2f);
                 m.SetFloat("_RimStrength", 2.2f);
             });
-            mPlanet = Custom("M_Planet", "SignalLost/Planet", null);
+            mSpark = Lit("M_Spark", Color.white, 0.2f, new Color(0.85f, 0.97f, 1f) * 2.6f);
+            mKitAccent = Lit("M_Kit_Accent", Palette.Hex("#F2A93B"), 0.35f, Palette.Hex("#F2A93B") * 0.35f);
+            mKitMid = Lit("M_Kit_Mid", Palette.Hex("#5A6690"), 0.3f);
+            mRock = Lit("M_Rock", Palette.Hex("#4A5378"), 0.05f);
+            mCrystal = Lit("M_Crystal", Palette.Magenta, 0.6f, Palette.Magenta * 1.6f);
+            // Neptune: Varn's parent planet fills the sky.
+            mPlanet = Custom("M_Planet", "SignalLost/Planet", m =>
+            {
+                m.SetColor("_ColorA", new Color(0.10f, 0.22f, 0.70f));
+                m.SetColor("_ColorB", new Color(0.22f, 0.48f, 0.95f));
+                m.SetColor("_ColorC", new Color(0.70f, 0.88f, 1.00f));
+                m.SetColor("_AtmoColor", new Color(0.45f, 0.75f, 1f));
+                m.SetFloat("_Bands", 7f);
+            });
             mPlanetRing = Custom("M_PlanetRing", "SignalLost/Glass", m =>
             {
-                m.SetColor("_BaseColor", new Color(0.95f, 0.75f, 0.6f, 0.35f));
-                m.SetColor("_RimColor", new Color(1f, 0.85f, 0.7f, 1f));
-                m.SetFloat("_RimStrength", 0.8f);
+                m.SetColor("_BaseColor", new Color(0.7f, 0.85f, 1f, 0.12f));
+                m.SetColor("_RimColor", new Color(0.75f, 0.9f, 1f, 1f));
+                m.SetFloat("_RimStrength", 0.5f);
             });
             mSky = Custom("M_Skybox", "SignalLost/Skybox", null);
+            BakeSky();
             mParticle = Custom("M_Particle_Additive", "SignalLost/ParticleAdditive", m => { m.SetFloat("_Shape", 0f); m.SetFloat("_Intensity", 2.2f); m.enableInstancing = true; });
             mParticleRing = Custom("M_Particle_Ring", "SignalLost/ParticleAdditive", m => { m.SetFloat("_Shape", 1f); m.SetFloat("_Intensity", 2.5f); });
             mParticleSquare = Custom("M_Particle_Square", "SignalLost/ParticleAdditive", m => { m.SetFloat("_Shape", 2f); m.SetFloat("_Intensity", 1.6f); });
@@ -318,15 +466,29 @@ namespace SignalLost.EditorTools
             Transform visual = Child("Visual", root.transform, Vector3.zero);
             GameObject body = Prim(PrimitiveType.Sphere, "Body", visual, Vector3.zero, Vector3.one * 0.7f, mBlobRed);
             body.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            // Two tiny eyes add charm.
+            List<Object> staticParts = new List<Object>();
+            // Two eyes give the Static a little personality.
             for (int s = -1; s <= 1; s += 2)
             {
-                GameObject eye = Prim(PrimitiveType.Sphere, s < 0 ? "EyeL" : "EyeR", visual, new Vector3(0.1f * s, 0.07f, 0.29f), Vector3.one * 0.13f, mEyeWhite);
+                GameObject eye = Prim(PrimitiveType.Sphere, s < 0 ? "EyeL" : "EyeR", visual, new Vector3(0.11f * s, 0.08f, 0.28f), Vector3.one * 0.15f, mEyeWhite);
                 eye.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                GameObject pupil = Prim(PrimitiveType.Sphere, "Pupil", eye.transform, new Vector3(0f, -0.05f, 0.32f), Vector3.one * 0.55f, mEyeBlack);
+                GameObject pupil = Prim(PrimitiveType.Sphere, "Pupil", eye.transform, new Vector3(0f, -0.04f, 0.32f), Vector3.one * 0.55f, mEyeBlack);
                 pupil.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                staticParts.Add(eye);
             }
+            // Three noise sparks orbit the core: loose signal the Static is holding on to.
+            Transform orbit = Child("Orbit", visual, Vector3.zero);
+            for (int k = 0; k < 3; k++)
+            {
+                float a = k * 120f * Mathf.Deg2Rad;
+                GameObject spark = Prim(PrimitiveType.Cube, "Spark" + k, orbit, new Vector3(Mathf.Cos(a) * 0.5f, (k - 1) * 0.08f, Mathf.Sin(a) * 0.5f),
+                    Vector3.one * 0.07f, mSpark, new Vector3(45f, 45f * k, 45f));
+                spark.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            staticParts.Add(orbit.gameObject);
             SetRef(blob, "visual", visual);
+            SetRef(blob, "orbit", orbit);
+            SetRefArray(blob, "staticParts", staticParts.ToArray());
             SetRef(blob, "bodyRenderer", body.GetComponent<MeshRenderer>());
             return SavePrefab(root, PrefabDir, "Blob");
         }
@@ -350,10 +512,9 @@ namespace SignalLost.EditorTools
             GameObject root = new GameObject("Drone");
             Drone drone = root.AddComponent<Drone>();
             Transform visual = Child("Visual", root.transform, Vector3.zero);
-            GameObject body = Prim(PrimitiveType.Sphere, "Body", visual, Vector3.zero, Vector3.one * 0.4f, mStation);
+            GameObject body = Prim(PrimitiveType.Sphere, "Body", visual, new Vector3(0f, 0.08f, 0f), Vector3.one * 0.2f, mStation);
             GameObject ring = MeshObj("Ring", visual, torus, mGlowCyan, Vector3.zero, Vector3.one, new Vector3(12f, 0f, 0f));
-            Prim(PrimitiveType.Cube, "ThrusterL", visual, new Vector3(-0.27f, -0.06f, 0f), new Vector3(0.1f, 0.1f, 0.18f), mStationDark);
-            Prim(PrimitiveType.Cube, "ThrusterR", visual, new Vector3(0.27f, -0.06f, 0f), new Vector3(0.1f, 0.1f, 0.18f), mStationDark);
+            Kit("craft_speederA", visual, new Vector3(0f, -0.12f, 0f), 0.72f, 180f);
             Prim(PrimitiveType.Sphere, "Eye", visual, new Vector3(0f, 0.02f, -0.17f), Vector3.one * 0.12f, mGlowCyan);
             Light l = PointLight(root.transform, Vector3.zero, Palette.Cyan, 1.5f, 1.6f);
 
@@ -401,6 +562,7 @@ namespace SignalLost.EditorTools
             glass.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             GameObject b1 = MeshObj("BandLow", visual, band, mGlowCyan, new Vector3(0f, 0.6f, 0f), Vector3.one);
             GameObject b2 = MeshObj("BandHigh", visual, band, mGlowCyan, new Vector3(0f, 1.85f, 0f), Vector3.one);
+            Kit("structure_detailed", visual, new Vector3(0f, 0.06f, 0f), 1.7f);
             Prim(PrimitiveType.Cube, "Hopper", visual, new Vector3(0f, 2.12f, 0f), new Vector3(1.2f, 0.42f, 1.2f), mStation);
             Prim(PrimitiveType.Cube, "HopperMouthInset", visual, new Vector3(0f, 2.33f, 0f), new Vector3(0.86f, 0.04f, 0.86f), mStationDark);
             Transform fillPivot = Child("FillPivot", visual, new Vector3(0f, 0.52f, 0f));
@@ -426,6 +588,7 @@ namespace SignalLost.EditorTools
         {
             Mesh funnel = SaveMesh(MeshFactory.Funnel(0.66f, 0.2f, 1.15f, 20), "M_Funnel");
             Mesh rim = SaveMesh(MeshFactory.Torus(0.66f, 0.07f, 32, 8), "M_ChuteRim");
+            Mesh collar = SaveMesh(MeshFactory.Torus(0.74f, 0.1f, 6, 4), "M_ChuteCollar");
             GameObject root = new GameObject("Chute");
             SphereCollider trig = root.AddComponent<SphereCollider>();
             trig.isTrigger = true;
@@ -435,6 +598,16 @@ namespace SignalLost.EditorTools
             Transform visual = Child("Visual", root.transform, Vector3.zero);
             Prim(PrimitiveType.Cylinder, "Pipe", visual, new Vector3(0f, 0.1f, 0f), new Vector3(0.44f, 0.1f, 0.44f), mStationDark);
             MeshObj("Funnel", visual, funnel, mChute, new Vector3(0f, 0.05f, 0f), Vector3.one);
+            // Dark landing pad (kit accents stay amber) so the glowing rim stays the focus.
+            GameObject pad = Kit("platform_small", visual, new Vector3(0f, -0.02f, 0f), 1.35f);
+            if (pad != null)
+                foreach (Renderer pr in pad.GetComponentsInChildren<Renderer>())
+                {
+                    Material[] ms = pr.sharedMaterials;
+                    for (int i = 0; i < ms.Length; i++) if (ms[i] != mKitAccent) ms[i] = mStationDark;
+                    pr.sharedMaterials = ms;
+                }
+            MeshObj("Collar", visual, collar, mStationDark, new Vector3(0f, 1.1f, 0f), new Vector3(1f, 0.8f, 1f), new Vector3(0f, 30f, 0f));
             GameObject r = MeshObj("Rim", visual, rim, mChuteRim, new Vector3(0f, 1.2f, 0f), Vector3.one);
             Transform mouth = Child("Mouth", root.transform, new Vector3(0f, 1.3f, 0f));
             Light l = PointLight(root.transform, new Vector3(0f, 1.6f, -0.4f), Color.white, 2.6f, 1.2f);
@@ -460,33 +633,29 @@ namespace SignalLost.EditorTools
         /// <summary>6. Station: cube base + cylinder hab, antenna root (segments), dish, solar panels.</summary>
         private static GameObject BuildStation(GameObject segmentPrefab)
         {
-            Mesh dishMesh = SaveMesh(MeshFactory.Dish(0.75f, 0.32f, 24, 5), "M_Dish");
             GameObject root = new GameObject("Station");
             Station st = root.AddComponent<Station>();
             Transform visual = Child("Visual", root.transform, Vector3.zero);
-            Prim(PrimitiveType.Cube, "Base", visual, new Vector3(0f, 0.4f, 0f), new Vector3(2.6f, 0.8f, 1.8f), mStation);
-            Prim(PrimitiveType.Cube, "Trim", visual, new Vector3(0f, 0.84f, 0f), new Vector3(2.7f, 0.1f, 1.9f), mStationDark);
-            Prim(PrimitiveType.Cylinder, "Hab", visual, new Vector3(0f, 1.4f, 0f), new Vector3(1.5f, 0.55f, 1.5f), mStation);
-            Prim(PrimitiveType.Sphere, "Dome", visual, new Vector3(0f, 1.95f, 0f), new Vector3(1.5f, 1.1f, 1.5f), mStation);
-            Renderer w1 = Prim(PrimitiveType.Cube, "Window1", visual, new Vector3(-0.35f, 1.4f, -0.72f), new Vector3(0.18f, 0.18f, 0.05f), mGlowCyan).GetComponent<Renderer>();
-            Renderer w2 = Prim(PrimitiveType.Cube, "Window2", visual, new Vector3(0f, 1.4f, -0.76f), new Vector3(0.18f, 0.18f, 0.05f), mGlowCyan).GetComponent<Renderer>();
-            Renderer w3 = Prim(PrimitiveType.Cube, "Window3", visual, new Vector3(0.35f, 1.4f, -0.72f), new Vector3(0.18f, 0.18f, 0.05f), mGlowCyan).GetComponent<Renderer>();
-            Renderer bl = Prim(PrimitiveType.Sphere, "BeaconL", visual, new Vector3(-1.25f, 0.95f, -0.85f), Vector3.one * 0.14f, mGlowCyan).GetComponent<Renderer>();
-            Renderer br = Prim(PrimitiveType.Sphere, "BeaconR", visual, new Vector3(1.25f, 0.95f, -0.85f), Vector3.one * 0.14f, mGlowCyan).GetComponent<Renderer>();
+            // Kenney Space Kit (CC0) hull: a long hangar module with a glass-domed hab on top.
+            Bounds hull = KitBounds(Kit("hangar_largeA", visual, new Vector3(0f, 0f, 0.2f), 3.4f, 180f));
+            Bounds hab = KitBounds(Kit("hangar_roundGlass", visual, new Vector3(0f, hull.max.y - 0.02f, 0.1f), 1.6f));
+            float wy = (hab.min.y + hab.max.y) * 0.5f, wz = hab.min.z - 0.03f;
+            Renderer w1 = Prim(PrimitiveType.Cube, "Window1", visual, new Vector3(-0.35f, wy, wz + 0.06f), new Vector3(0.16f, 0.14f, 0.05f), mGlowCyan).GetComponent<Renderer>();
+            Renderer w2 = Prim(PrimitiveType.Cube, "Window2", visual, new Vector3(0f, wy, wz), new Vector3(0.16f, 0.14f, 0.05f), mGlowCyan).GetComponent<Renderer>();
+            Renderer w3 = Prim(PrimitiveType.Cube, "Window3", visual, new Vector3(0.35f, wy, wz + 0.06f), new Vector3(0.16f, 0.14f, 0.05f), mGlowCyan).GetComponent<Renderer>();
+            Renderer bl = Prim(PrimitiveType.Sphere, "BeaconL", visual, new Vector3(hull.min.x + 0.15f, hull.max.y + 0.05f, hull.min.z + 0.1f), Vector3.one * 0.14f, mGlowCyan).GetComponent<Renderer>();
+            Renderer br = Prim(PrimitiveType.Sphere, "BeaconR", visual, new Vector3(hull.max.x - 0.15f, hull.max.y + 0.05f, hull.min.z + 0.1f), Vector3.one * 0.14f, mGlowCyan).GetComponent<Renderer>();
             for (int s = -1; s <= 1; s += 2)
             {
-                Prim(PrimitiveType.Cube, "Strut", visual, new Vector3(1.55f * s, 0.75f, 0f), new Vector3(0.6f, 0.06f, 0.06f), mStationDark);
-                Prim(PrimitiveType.Cube, "SolarPanel", visual, new Vector3(2.35f * s, 0.8f, 0f), new Vector3(1.5f, 0.05f, 0.95f), mSolar, new Vector3(-18f, 0f, 6f * s));
+                float edge = s < 0 ? hull.min.x : hull.max.x;
+                Prim(PrimitiveType.Cube, "Strut", visual, new Vector3(edge + 0.3f * s, 0.75f, 0.2f), new Vector3(0.6f, 0.06f, 0.06f), mStationDark);
+                Prim(PrimitiveType.Cube, "SolarPanel", visual, new Vector3(edge + 1.1f * s, 0.8f, 0.2f), new Vector3(1.5f, 0.05f, 0.95f), mSolar, new Vector3(-18f, 0f, 6f * s));
             }
 
-            Transform antenna = Child("AntennaRoot", root.transform, new Vector3(0f, 2.4f, 0f));
+            Transform antenna = Child("AntennaRoot", root.transform, new Vector3(0f, hab.max.y, 0.1f));
             Transform dish = Child("Dish", antenna, Vector3.zero);
-            Prim(PrimitiveType.Cylinder, "DishMount", dish, new Vector3(0f, 0.12f, 0f), new Vector3(0.12f, 0.12f, 0.12f), mStationDark);
-            Transform dishTilt = Child("DishTilt", dish, new Vector3(0f, 0.25f, 0f));
-            dishTilt.localRotation = Quaternion.Euler(-40f, 0f, 0f);
-            MeshObj("DishBowl", dishTilt, dishMesh, mStation, Vector3.zero, Vector3.one);
-            Prim(PrimitiveType.Cylinder, "Feed", dishTilt, new Vector3(0f, 0.3f, 0f), new Vector3(0.04f, 0.3f, 0.04f), mStationDark);
-            Renderer feedLight = Prim(PrimitiveType.Sphere, "FeedLight", dishTilt, new Vector3(0f, 0.62f, 0f), Vector3.one * 0.12f, mGlowCyan).GetComponent<Renderer>();
+            Bounds dishB = KitBounds(Kit("satelliteDish_large", dish, Vector3.zero, 1.5f, 180f));
+            Renderer feedLight = Prim(PrimitiveType.Sphere, "FeedLight", dish, new Vector3(0f, dishB.max.y - antenna.position.y + 0.06f, 0f), Vector3.one * 0.12f, mGlowCyan).GetComponent<Renderer>();
 
             Transform absorb = Child("AbsorbPoint", root.transform, new Vector3(0f, 0.5f, -1.25f));
             Transform leaks = Child("LeakPoints", root.transform, Vector3.zero);
@@ -527,6 +696,20 @@ namespace SignalLost.EditorTools
                 Vector3 pos = new Vector3(c.x, y - 0.03f, c.z);
                 GameObject cr = MeshObj("Crater" + i, visual, crater, mMoon, pos, new Vector3(sizes[i], sizes[i] * 0.45f, sizes[i]));
                 cr.transform.localRotation = Quaternion.FromToRotation(Vector3.up, pos.normalized);
+            }
+            // Surface props (Kenney Space Kit, CC0), kept off the play floor.
+            (string model, float x, float z, float size, float yaw)[] props =
+            {
+                ("rocket_baseA", -8.5f, 9f, 2.6f, 20f), ("hangar_largeA", 8f, 8.5f, 4f, -25f),
+                ("machine_wireless", 10.5f, 2.5f, 1.6f, -60f), ("rover", 4.8f, 10.5f, 1.3f, 35f), ("barrels", -6.2f, 6.2f, 1.1f, 10f),
+                ("rock_crystalsLargeA", -11f, -1f, 1.9f, 0f), ("rock_crystals", 11.5f, -6.5f, 1.2f, 70f), ("meteor_detailed", 12.5f, -2f, 1.6f, 0f),
+                ("rocks_smallA", -9f, -8.5f, 1.6f, 0f), ("rock_largeA", -13f, 4.5f, 2.4f, 40f), ("rocks_smallA", 8.5f, -10.5f, 1.4f, 120f),
+            };
+            foreach (var p in props)
+            {
+                float y = Mathf.Sqrt(Mathf.Max(0f, 40f * 40f - p.x * p.x - p.z * p.z)) - 0.05f;
+                GameObject g = Kit(p.model, visual, new Vector3(p.x, y, p.z), p.size, p.yaw);
+                if (g != null) g.transform.localRotation = Quaternion.FromToRotation(Vector3.up, new Vector3(p.x, y, p.z).normalized) * g.transform.localRotation;
             }
             return SavePrefab(root, PrefabDir, "Moon");
         }
@@ -714,7 +897,10 @@ namespace SignalLost.EditorTools
         private static void BuildTmpMaterials(GameAssets assets)
         {
             // Load by path: touching TMP_Settings before the essentials exist would open the importer window.
-            TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            TMP_FontAsset liberation = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            assets.headingFont = MakeFont("Assets/Fonts/Source/ChakraPetch-Bold.ttf", "Assets/Fonts/ChakraPetch SDF.asset", liberation);
+            assets.bodyFont = MakeFont("Assets/Fonts/Source/Barlow-SemiBold.ttf", "Assets/Fonts/Barlow SDF.asset", liberation);
+            TMP_FontAsset font = assets.headingFont != null ? assets.headingFont : liberation;
             if (font == null)
             {
                 Debug.LogWarning("[Signal Lost] TMP font not found yet; glow/outline text materials will be created at runtime.");
@@ -723,16 +909,40 @@ namespace SignalLost.EditorTools
             assets.tmpGlowMaterial = TmpMaterial("TMP_Glow", font, m =>
             {
                 m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-                m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.23f, 0.94f, 1f, 0.55f));
+                m.SetColor(ShaderUtilities.ID_UnderlayColor, Palette.WithAlpha(Palette.Cyan, 0.55f));
                 m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.7f);
                 m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.5f);
             });
             assets.tmpOutlineMaterial = TmpMaterial("TMP_Outline", font, m =>
             {
                 m.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
-                m.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.02f, 0.03f, 0.1f, 1f));
+                m.SetColor(ShaderUtilities.ID_OutlineColor, Palette.Ink);
                 m.SetFloat(ShaderUtilities.ID_FaceDilate, 0.15f);
             });
+        }
+
+        /// <summary>Dynamic SDF font asset from a .ttf, prefilled with ASCII; Liberation Sans covers any missing symbol.</summary>
+        private static TMP_FontAsset MakeFont(string ttfPath, string outPath, TMP_FontAsset fallback)
+        {
+            TMP_FontAsset fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(outPath);
+            if (fa == null)
+            {
+                Font src = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+                if (src == null) { Debug.LogWarning("[Signal Lost] Font missing: " + ttfPath); return null; }
+                fa = TMP_FontAsset.CreateFontAsset(src, 72, 8, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+                fa.name = Path.GetFileNameWithoutExtension(outPath);
+                AssetDatabase.CreateAsset(fa, outPath);
+                fa.atlasTexture.name = fa.name + " Atlas";
+                AssetDatabase.AddObjectToAsset(fa.atlasTexture, fa);
+                fa.material.name = fa.name + " Material";
+                AssetDatabase.AddObjectToAsset(fa.material, fa);
+                string ascii = "";
+                for (char c = ' '; c <= '~'; c++) ascii += c;
+                fa.TryAddCharacters(ascii + "×•–—’“”…", out string _);
+            }
+            if (fallback != null) fa.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
+            EditorUtility.SetDirty(fa);
+            return fa;
         }
 
         private static Material TmpMaterial(string name, TMP_FontAsset font, Action<Material> setup)
